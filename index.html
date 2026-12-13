@@ -52,7 +52,7 @@
 <link rel="stylesheet" href="css/mathside-question-tools.css?v=1.1-choice-labels"/>
 <link rel="stylesheet" href="css/network-button-states.css?v=1.0"/>
 <link rel="stylesheet" href="css/mathside-push.css?v=1.0">
-<link rel="stylesheet" href="css/student-notebook.css?v=50">
+<link rel="stylesheet" href="css/student-notebook.css?v=53">
 </head>
 <body>
 <dialog class="app-loading" hidden="" id="appLoading" aria-labelledby="loadingTitle" aria-describedby="loadingMessage">
@@ -419,7 +419,7 @@
       <div class="nb-cols nb-profile">
         <article class="nb-card nb-identity">
           <span id="studentAccountInitials"></span><h2 id="studentAccountName"></h2>
-          <span class="nb-tag">Student</span>
+          <span class="nb-tag" id="nbAccountRole">Student</span>
           <button class="nb-outline mathside-enable-push" data-mathside-push-enable type="button">Enable notifications</button>
           <button class="nb-outline" id="studentSignout" type="button">Sign out</button>
         </article>
@@ -1016,7 +1016,7 @@
 <script src="js/network-button-states.js?v=1.0"></script>
 <script src="js/mathside-auth-storage.js?v=1.0"></script>
 <script src="js/mathside-push.js?v=1.1-no-auto-permission"></script>
-<script src="js/student-notebook.js?v=50"></script>
+<script src="js/student-notebook.js?v=53"></script>
 <script src="js/app.js?v=28-notebook"></script>
 <dialog id="ctCreateOverlay" class="ct-create-overlay" aria-labelledby="ctCreateTitle"><section class="ct-create-modal"><button id="ctCreateClose" type="button" class="ct-create-x" aria-label="Close">&times;</button><div class="ct-create-icon">+</div><h2 id="ctCreateTitle">Create New Competency</h2><p>Enter the name of the learning competency.</p><form id="ctCreateForm"><label for="ctCreateName">Competency name</label><input id="ctCreateName" maxlength="180" autocomplete="off" placeholder="e.g., Simplifying Radical Expressions" required><div id="ctCreateError" class="ct-create-error" role="alert" hidden></div><div class="ct-create-actions"><button id="ctCreateCancel" type="button" class="ct-create-cancel">Cancel</button><button id="ctCreateSubmit" type="submit" class="ct-create-submit">Add Competency</button></div></form></section></dialog>
 <dialog id="ctDeleteDialog" class="ct-delete-dialog" aria-labelledby="ctDeleteTitle" aria-describedby="ctDeleteDescription">

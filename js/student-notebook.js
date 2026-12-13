@@ -8,6 +8,12 @@ window.MathsideNotebook = (() => {
     overview:['Home','house'], activities:['Task','check-square'], grades:['Progress','chart-bar'],
     calendar:['Calendar','calendar'], account:['Account','user']
   };
+  const descriptions = {
+    activities:'Activities and performance tasks',
+    grades:'Your scores, skills and teacher feedback',
+    calendar:'Check deadlines for the month.',
+    account:'Your profile and class details'
+  };
   const search = get('nbSearch');
   const icons = 'house check-square chart-bar calendar user list caret-right caret-left arrow-right sort-ascending check-circle pencil copy sign-out graduation-cap chalkboard-teacher identification-card chat-text arrow-left bell caret-down calendar-dots list-checks magnifying-glass x book-open clipboard-text'.split(' ');
   const icon = name => `<i aria-hidden="true" class="nb-icon" style="--position:${100*icons.indexOf(name)/(icons.length-1)}%"></i>`;
@@ -56,7 +62,7 @@ window.MathsideNotebook = (() => {
   const preview = p => `data-preview-response="${esc(p.live.id)}"`;
   const score = p => p.score==null?'':esc(p.maximum>0?`${p.score}/${p.maximum}`:`${p.score} pts`);
   function due(a){
-    return a.due_at?`<span class="nb-date" title="${esc(formatDeadlineDate(a.due_at))}">${icon('calendar')}Due ${formatStudentDate(a.due_at)}</span>`:'<span class="nb-date">No deadline</span>';
+    return a.due_at?`<span class="nb-date" title="${esc(formatDeadlineDate(a.due_at))}">Due ${formatStudentDate(a.due_at)}</span>`:'<span class="nb-date">No deadline</span>';
   }
   function openLabel(a){
     if(isPerformanceTask(a))return 'View task';
@@ -65,7 +71,7 @@ window.MathsideNotebook = (() => {
   function nextCard(a){
     return `<button class="nb-upcoming" ${workAttr(a)}>
       <span class="nb-kind">${sticker(a)}${workTypeLabel(a)}</span>
-      <b>${esc(a.title)}</b><span class="nb-when">${due(a)}${icon('arrow-right')}</span></button>`;
+      <b>${esc(a.title)}</b><span class="nb-when">${due(a)}</span></button>`;
   }
   function overviewStats(counts){
     const total=counts.ongoing+counts.submitted+counts.missed;
@@ -81,15 +87,16 @@ window.MathsideNotebook = (() => {
   function reminder(a){
     const d=new Date(a.due_at);
     return `<button class="nb-reminder" ${workAttr(a)}>
-      <span>${format(d,{month:'short'})}<b>${d.getDate()}</b></span>
-      <strong>${esc(a.title)}<small>${workTypeLabel(a)} · ${format(d,{hour:'numeric',minute:'2-digit'})}</small></strong>${icon('caret-right')}</button>`;
+      ${sticker(a)}
+      <strong>${esc(a.title)}<small>${workTypeLabel(a)} · ${format(d,{hour:'numeric',minute:'2-digit'})}</small></strong>
+      <time datetime="${d.toISOString()}">${formatStudentDate(d)}</time></button>`;
   }
   function recordRow(p,graded=false){
     const a=p.assignment||p.history, date=p.live?.submitted_at || p.history?.submitted_at;
     return `<button class="nb-row nb-record${graded?' nb-scored':''}" ${canView(p)?preview(p):'disabled'}>
       ${sticker(a)}<b>${esc(a?.title||p.history?.title||'Saved work')}</b>
-      <span>${p.archived?'Archived':graded?'':icon('check-circle')+' Submitted'} ${formatStudentDate(date||p.when)}</span>
-      ${graded?`<strong class="nb-tag">${score(p)||'Reviewed'}</strong>`:canView(p)?icon('caret-right'):''}</button>`;
+      <span>${p.archived?'Archived':graded?'':'Submitted'} ${formatStudentDate(date||p.when)}</span>
+      ${graded?`<strong class="nb-tag">${score(p)||'Reviewed'}</strong>`:''}</button>`;
   }
   function heading(text,tab){
     return `<h2>${text}<button class="nb-link" data-nb-tab="${tab}">View all ${icon('arrow-right')}</button></h2>`;
@@ -109,31 +116,34 @@ window.MathsideNotebook = (() => {
     const counts={ongoing:next?rest.length+1:0,submitted:records.length,missed:missed.length};
     const upcoming=next?[next,...rest]:[];
     const soon=upcoming.filter(a=>a.due_at).slice(0,2);
-    const focus=next?`<div class="nb-kicker">${icon(isPerformanceTask(next)?'clipboard-text':'book-open')} Next task <span>${status(next)}</span></div>
+    const focus=next?`<div class="nb-kicker">${sticker(next)} Next task <span>${status(next)}</span></div>
       <h1 title="${esc(next.title)}">${esc(next.title)}</h1>
       <div class="nb-meta">${workTypeLabel(next)}<span>·</span>${due(next)}</div>
-      <button class="nb-primary" ${workAttr(next)}>${openLabel(next)}${isPerformanceTask(next)?'':' activity'} ${icon('arrow-right')}</button>`:
+      <button class="nb-primary" ${workAttr(next)}>${openLabel(next)}${isPerformanceTask(next)?'':' activity'}</button>`:
       `<div class="nb-kicker">${icon(missed.length?'calendar':'check-circle')} Task status</div>
       <h1>${missed.length?'You have missed work':'You’re all caught up!'}</h1>
       <p>${missed.length?'Check which deadlines have passed.':'No pending tasks right now.'}</p>
-      <button class="nb-primary" data-nb-tab="${missed.length?'missed':records.length?'submitted':'ongoing'}">${missed.length?'Review missed tasks':records.length?'View submissions':'View tasks'} ${icon('arrow-right')}</button>`;
-    return `<div class="nb-board"><header class="nb-focus">${focus}</header>
+      <button class="nb-primary" data-nb-tab="${missed.length?'missed':records.length?'submitted':'ongoing'}">${missed.length?'Review missed tasks':records.length?'View submissions':'View tasks'}</button>`;
+    return `<div class="nb-board"><header class="nb-focus">${focus}
+        <span class="exi" aria-hidden="true"></span>
+        <div class="formula" aria-hidden="true"><span>x²</span><span>π</span><span>√</span></div>
+      </header>
       ${overviewStats(counts)}
       <div class="nb-stack nb-work">
       ${rest.length?`<section class="nb-up">${heading('Up next','ongoing')}<div>${rest.slice(0,3).map(nextCard).join('')}</div></section>`:''}
       <article class="nb-card nb-recent">${heading('Recently submitted','submitted')}
       ${records.slice(0,rest.length?3:6).map(p=>recordRow(p)).join('')||empty('Your submissions will appear here.')}</article>
       </div><div class="nb-stack nb-planner">
-      <article class="nb-card nb-week"><h2>${icon('calendar')} This week<button class="nb-link" data-nb-go="calendar">Calendar ${icon('arrow-right')}</button></h2><div>${days}</div>
+      <article class="nb-card nb-week"><h2>This week<button class="nb-link" data-nb-go="calendar">Calendar ${icon('arrow-right')}</button></h2><div>${days}</div>
       ${soon.length?`<h3>Next deadlines</h3>${soon.map(reminder).join('')}`:empty('No upcoming deadlines.')}</article>
-      ${note?`<button class="nb-note nb-card" data-nb-go="grades"><strong>${icon('chat-text')} Teacher feedback ${icon('caret-right')}</strong>
+      ${note?`<button class="nb-note nb-card" data-nb-go="grades"><strong>Teacher feedback ${icon('caret-right')}</strong>
       <span>${esc(note.assignment?.title||'Reviewed work')}</span><em>${esc(note.live.feedback)}</em></button>`:''}
       </div></div>`;
   }
   function taskRow({a,p}){
     const retry=p?.live?.resubmit_allowed && !p.archived && a.status==='published' && !a.archived_at;
     const action=p?(canView(p)?`<button class="nb-outline" ${preview(p)}>View</button>`:'') :
-      `<button class="${started.has(a.id)?'nb-primary':'nb-outline'}" ${workAttr(a)}>${openLabel(a)} ${icon('arrow-right')}</button>`;
+      `<button class="${started.has(a.id)?'nb-primary':'nb-outline'}" ${workAttr(a)}>${openLabel(a)}</button>`;
     return `<article class="nb-taskrow">${sticker(a)}<b>${esc(a.title)}</b>
       <span class="nb-type">${workTypeLabel(a)}</span>${due(a)}
       <span class="nb-status ${filter}">${status(a,p)} ${p?score(p):''}</span>
@@ -160,20 +170,37 @@ window.MathsideNotebook = (() => {
       `<button data-nb-filter="${id}" aria-pressed="${filter===id}">${label} <b>${groups[id].length}</b></button>`).join('')}</div>
       <div class="nb-controls">${select('nbType','Filter by type',{all:'All types',written_work:'Activities',performance_task:'Performance tasks'},kind)}
       ${select('nbSort','Sort tasks',{due:'Sort by: Due date',recent:'Sort by: Newest',title:'Sort by: Title'},sort,'sort-ascending')}</div></div>
-      <section class="nb-card nb-tasks" aria-label="Tasks"><div class="nb-taskrow nb-labels"><span></span><b>Task name</b><b>Type</b><b>Due date</b><b>Status</b></div>
+      <section class="nb-card nb-tasks" aria-label="Tasks"><div class="nb-taskrow nb-labels"><span></span><b>Task name</b><b>Type</b><b>Due date</b><b>Status</b><b>Action</b></div>
       ${rows.map(taskRow).join('')||empty(term?'No matching tasks in this view.':kind!=='all'?'No matching tasks. Try All types.':filter==='ongoing'?'You have no pending tasks.':filter==='missed'?'No missed work.':'No submissions yet.')}</section>`;
+  }
+  function calendarMarker(items, done) {
+    if (items.length > 1) return ['multiple',items.length+' tasks'];
+    const a=items[0];
+    if (!a) return ['', ''];
+    if (done.has(a.id)) return ['past finished-day','Submitted'];
+    if (studentAssignmentState(a)==='missed') return ['past late-day','Missed'];
+    return isPerformanceTask(a) ? ['perf','Performance'] : ['','Activity'];
   }
   function calendar(assignments,records){
     const y=cursor.getFullYear(),m=cursor.getMonth(),now=new Date();
     const count=new Date(y,m+1,0).getDate(), offset=cursor.getDay();
     const done=new Map(records.map(p=>[p.assignmentId,p]));
     const month=assignments.filter(a=>a.due_at && +monthStart(new Date(a.due_at))===+cursor).sort(byDate);
-    const dates=new Set(month.map(a=>key(new Date(a.due_at))));
+    const dates=new Map();
+    for(const a of month){
+      const day=key(new Date(a.due_at));
+      if(!dates.has(day))dates.set(day,[]);
+      dates.get(day).push(a);
+    }
     const days=Array.from({length:Math.ceil((offset+count)/7)*7},(_,i)=>{
       const n=i-offset+1, d=new Date(y,m,n);
       if(n<1||n>count)return '<span></span>';
-      const has=dates.has(key(d));
-      return `<button data-nb-day="${n}" class="${key(d)===key(now)?'is-today':''}${has?' has-due':''}" aria-label="${formatStudentDate(d)}${has?', deadline':''}" aria-pressed="${selected===key(d)}">${n}</button>`;
+      const day=key(d), today=day===key(now), items=dates.get(day)||[];
+      const [kind,label]=calendarMarker(items,done);
+      const marker=label||(today?'Today':'');
+      const classes=[today?'is-today':'',items.length?'has-due':'',kind].filter(Boolean).join(' ');
+      const ariaLabel=[formatStudentDate(d),today?'Today':'',label].filter(Boolean).join(', ');
+      return `<button data-nb-day="${n}" class="${classes}" aria-label="${esc(ariaLabel)}" aria-pressed="${selected===day}"${today?' aria-current="date"':''}>${n}${marker?`<em>${marker}</em>`:''}</button>`;
     }).join('');
     const list=month.filter(a=>selected?key(new Date(a.due_at))===selected:!done.has(a.id)&&deadline(a)>=now);
     return `<div class="nb-cols nb-calendar"><article class="nb-card"><div class="nb-month">
@@ -185,10 +212,10 @@ window.MathsideNotebook = (() => {
       <article class="nb-card"><h2>${selected?'Deadlines · '+formatStudentDate(new Date(selected+'T12:00:00')):'Upcoming deadlines'}
       ${selected?'<button class="nb-link" data-nb-day="0">Clear</button>':''}</h2>
       ${list.map(a=>{
-        const p=done.get(a.id);
+        const p=done.get(a.id), time=format(new Date(a.due_at),{hour:'numeric',minute:'2-digit'});
         return `<button class="nb-row nb-agenda" ${p?canView(p)?preview(p):'disabled':workAttr(a)}>${sticker(a)}
-          <b>${esc(a.title)}${selected?`<small>${status(a,p)}</small>`:''}</b>
-          <span>${icon('calendar')} ${selected?format(new Date(a.due_at),{hour:'numeric',minute:'2-digit'}):formatStudentDate(a.due_at)}</span></button>`;
+          <b>${esc(a.title)}<small>${workTypeLabel(a)} · ${selected?status(a,p):time}</small></b>
+          <span>${selected?time:formatStudentDate(a.due_at)}</span></button>`;
       }).join('')||empty(selected?'No deadlines on this day.':'No upcoming deadlines this month. Select a date to check past work.')}</article></div>`;
   }
   function progress(records){
@@ -222,8 +249,10 @@ window.MathsideNotebook = (() => {
     if(page==='feedback')page='grades';
     if(!Object.prototype.hasOwnProperty.call(pages,page))page='overview';
     if(page!=='activities')search.value='';
-    const grade=studentClassForDashboard()?.grade_level;
-    get('nbGrade').textContent=grade?(/^grade/i.test(grade)?grade:'Grade '+grade):'Account';
+    const grade=studentClassForDashboard()?.grade_level||state.profile?.grade_level;
+    const gradeLabel=grade?(/^grade/i.test(grade)?grade:'Grade '+grade):'';
+    get('nbGrade').textContent=gradeLabel||'Account';
+    get('nbAccountRole').textContent=gradeLabel?gradeLabel+' · Student':'Student';
     get('nbToday').innerHTML=icon('calendar')+format(new Date(),{weekday:'long',month:'long',day:'numeric',year:'numeric'});
     root.querySelectorAll('nav button').forEach(b=>{
       if(b.dataset.nbGo===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
@@ -233,7 +262,8 @@ window.MathsideNotebook = (() => {
     const records=studentActivityProgress().filter(p=>p.submitted).sort((a,b)=>
       stamp(b.live?.submitted_at||b.history?.submitted_at||b.when)-stamp(a.live?.submitted_at||a.history?.submitted_at||a.when));
     const title=pages[page][0];
-    const header=`<header class="nb-banner"><h1>${page==='activities'?'My tasks':title}</h1></header>`;
+    const header=page==='overview'?'':`<header class="nb-banner ${page}">
+      <h1>${page==='activities'?'My tasks':title}</h1><p>${descriptions[page]}</p></header>`;
     if(page==='overview')view.innerHTML=home(assignments,records);
     if(page==='activities')view.innerHTML=header+tasks(assignments,records);
     if(page==='calendar')view.innerHTML=header+calendar(assignments,records);
