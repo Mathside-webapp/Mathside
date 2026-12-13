@@ -8,7 +8,7 @@ window.MathsideNotebook = (() => {
     overview:['Home','house'], activities:['Task','check-square'], grades:['Progress','chart-bar'],
     calendar:['Calendar','calendar'], account:['Account','user']
   };
-  const assets = 'assets/notebook/';
+  const search = get('nbSearch');
   const icons = 'house check-square chart-bar calendar user list caret-right caret-left arrow-right sort-ascending check-circle pencil copy sign-out graduation-cap chalkboard-teacher identification-card chat-text arrow-left bell caret-down calendar-dots list-checks magnifying-glass x book-open clipboard-text'.split(' ');
   const icon = name => `<i aria-hidden="true" class="nb-icon" style="--position:${100*icons.indexOf(name)/(icons.length-1)}%"></i>`;
   function sticker(a) {
@@ -32,22 +32,17 @@ window.MathsideNotebook = (() => {
     try {started=new Set(JSON.parse(localStorage.getItem(startedKey())||'[]'));}
     catch {started=new Set();}
     get('nbCopyStatus').textContent='';
-    menu(false);
+    search.value='';
   }
   const navigation = Object.entries(pages).map(([id,[title,symbol]]) =>
     `<button type="button" data-nb-go="${id}">${icon(symbol)}${title}</button>`).join('');
   get('nbNav').innerHTML=navigation;
-  get('nbShortcuts').innerHTML=navigation;
-  get('nbMenu').innerHTML=icon('list');
+  get('nbUserIcon').innerHTML=icon('user');
+  search.insertAdjacentHTML('beforebegin',icon('magnifying-glass'));
   get('nbCopy').innerHTML=icon('copy');
   get('studentSignout').insertAdjacentHTML('afterbegin',icon('sign-out'));
   root.querySelectorAll('dt').forEach((el,i)=>el.insertAdjacentHTML('afterbegin',
     icon(['user','chalkboard-teacher','graduation-cap','identification-card'][i])));
-  function menu(open){
-    get('nbShortcuts').hidden=!open;
-    get('nbMenu').setAttribute('aria-expanded', String(open));
-    get('nbMenu').innerHTML=icon(open?'x':'list');
-  }
   function status(a,p){
     if (p) {
       const late=stamp(p.live?.submitted_at || p.history?.submitted_at)>deadline(a);
@@ -61,15 +56,33 @@ window.MathsideNotebook = (() => {
   const preview = p => `data-preview-response="${esc(p.live.id)}"`;
   const score = p => p.score==null?'':esc(p.maximum>0?`${p.score}/${p.maximum}`:`${p.score} pts`);
   function due(a){
-    return a.due_at?`<span class="nb-date" title="${esc(formatDeadlineDate(a.due_at))}">${icon('calendar')}Due ${formatStudentDate(a.due_at)}</span>`:'No deadline';
+    return a.due_at?`<span class="nb-date" title="${esc(formatDeadlineDate(a.due_at))}">${icon('calendar')}Due ${formatStudentDate(a.due_at)}</span>`:'<span class="nb-date">No deadline</span>';
   }
   function openLabel(a){
     if(isPerformanceTask(a))return 'View task';
     return started.has(a.id)?'Continue':'Start';
   }
-  function pendingRow(a){
-    return `<button class="nb-row nb-next" ${workAttr(a)}>${sticker(a)}
-      <b>${esc(a.title)}</b><span class="nb-type">${workTypeLabel(a)}</span>${due(a)}${icon('caret-right')}</button>`;
+  function nextCard(a){
+    return `<button class="nb-upcoming" ${workAttr(a)}>
+      <span class="nb-kind">${sticker(a)}${workTypeLabel(a)}</span>
+      <b>${esc(a.title)}</b><span class="nb-when">${due(a)}${icon('arrow-right')}</span></button>`;
+  }
+  function overviewStats(counts){
+    const total=counts.ongoing+counts.submitted+counts.missed;
+    const pct=total?Math.round(100*counts.submitted/total):0;
+    const end=total?100*counts.submitted/total:0;
+    const middle=total?100*(counts.submitted+counts.ongoing)/total:0;
+    return `<article class="nb-card nb-stats"><h2>Task overview</h2>
+      <div class="nb-ring" style="--done:${end}%;--open:${middle}%;--end:${total?100:0}%">
+        <div><b>${total?pct+'%':'—'}</b><small>Submitted</small></div>
+      </div><div class="nb-counts">${Object.entries(tabs).map(([id,label])=>
+        `<button class="${id}" data-nb-tab="${id}"><span>${label}</span><b>${counts[id]}</b>${icon('caret-right')}</button>`).join('')}</div></article>`;
+  }
+  function reminder(a){
+    const d=new Date(a.due_at);
+    return `<button class="nb-reminder" ${workAttr(a)}>
+      <span>${format(d,{month:'short'})}<b>${d.getDate()}</b></span>
+      <strong>${esc(a.title)}<small>${workTypeLabel(a)} · ${format(d,{hour:'numeric',minute:'2-digit'})}</small></strong>${icon('caret-right')}</button>`;
   }
   function recordRow(p,graded=false){
     const a=p.assignment||p.history, date=p.live?.submitted_at || p.history?.submitted_at;
@@ -94,24 +107,25 @@ window.MathsideNotebook = (() => {
     const [next,...rest]=pending.filter(a=>deadline(a)>=now.getTime());
     const note=records.find(p=>p.live?.feedback?.trim());
     const counts={ongoing:next?rest.length+1:0,submitted:records.length,missed:missed.length};
-    const total=counts.ongoing+counts.submitted+counts.missed;
-    const focus=next?`<h1 title="${esc(next.title)}">${esc(next.title)}</h1>
-      <div class="nb-meta"><span class="nb-tag">${status(next)}</span><span>${workTypeLabel(next)}</span><span>${due(next)}</span></div>
+    const upcoming=next?[next,...rest]:[];
+    const soon=upcoming.filter(a=>a.due_at).slice(0,2);
+    const focus=next?`<div class="nb-kicker">${icon(isPerformanceTask(next)?'clipboard-text':'book-open')} Next task <span>${status(next)}</span></div>
+      <h1 title="${esc(next.title)}">${esc(next.title)}</h1>
+      <div class="nb-meta">${workTypeLabel(next)}<span>·</span>${due(next)}</div>
       <button class="nb-primary" ${workAttr(next)}>${openLabel(next)}${isPerformanceTask(next)?'':' activity'} ${icon('arrow-right')}</button>`:
-      `<h1>${missed.length?'You have missed work':'You’re all caught up!'}</h1>
+      `<div class="nb-kicker">${icon(missed.length?'calendar':'check-circle')} Task status</div>
+      <h1>${missed.length?'You have missed work':'You’re all caught up!'}</h1>
       <p>${missed.length?'Check which deadlines have passed.':'No pending tasks right now.'}</p>
       <button class="nb-primary" data-nb-tab="${missed.length?'missed':records.length?'submitted':'ongoing'}">${missed.length?'Review missed tasks':records.length?'View submissions':'View tasks'} ${icon('arrow-right')}</button>`;
-    return `<header class="nb-hero"><picture><source media="(max-width:760px)" srcset="${assets}home.png"><img class="nb-art" src="${assets}${next||missed.length?'home':'progress'}.png" alt="" fetchpriority="high"></picture>
-      <div class="nb-focus"><div class="nb-dateline">${icon('calendar')}${format(now,{weekday:'long',month:'long',day:'numeric',year:'numeric'})}</div>${focus}</div></header>
-      <div class="nb-cols nb-home"><div class="nb-stack">
-      ${rest.length?`<article class="nb-card">${heading('Up next','ongoing')}${rest.slice(0,3).map(pendingRow).join('')}</article>`:''}
-      <article class="nb-card">${heading('Recently submitted','submitted')}
+    return `<div class="nb-board"><header class="nb-focus">${focus}</header>
+      ${overviewStats(counts)}
+      <div class="nb-stack nb-work">
+      ${rest.length?`<section class="nb-up">${heading('Up next','ongoing')}<div>${rest.slice(0,3).map(nextCard).join('')}</div></section>`:''}
+      <article class="nb-card nb-recent">${heading('Recently submitted','submitted')}
       ${records.slice(0,rest.length?3:6).map(p=>recordRow(p)).join('')||empty('Your submissions will appear here.')}</article>
-      </div><div class="nb-stack">
-      <article class="nb-card nb-week"><h2>This week<button class="nb-link" data-nb-go="calendar">Calendar ${icon('arrow-right')}</button></h2><div>${days}</div></article>
-      <article class="nb-card nb-summary"><h2>Task overview</h2>
-      ${total?`<div class="nb-strip" aria-hidden="true">${Object.keys(counts).map(id=>`<span class="${id}" style="flex:${counts[id]}"></span>`).join('')}</div>`:''}
-      ${Object.entries(tabs).map(([id,label])=>`<button data-nb-tab="${id}"><span class="${id}"></span>${label}<b>${counts[id]}</b>${icon('caret-right')}</button>`).join('')}</article>
+      </div><div class="nb-stack nb-planner">
+      <article class="nb-card nb-week"><h2>${icon('calendar')} This week<button class="nb-link" data-nb-go="calendar">Calendar ${icon('arrow-right')}</button></h2><div>${days}</div>
+      ${soon.length?`<h3>Next deadlines</h3>${soon.map(reminder).join('')}`:empty('No upcoming deadlines.')}</article>
       ${note?`<button class="nb-note nb-card" data-nb-go="grades"><strong>${icon('chat-text')} Teacher feedback ${icon('caret-right')}</strong>
       <span>${esc(note.assignment?.title||'Reviewed work')}</span><em>${esc(note.live.feedback)}</em></button>`:''}
       </div></div>`;
@@ -134,6 +148,11 @@ window.MathsideNotebook = (() => {
     const groups={ongoing:[],submitted:[],missed:[]};
     for(const a of assignments)if(studentNeedsToSubmit(a))groups[studentAssignmentState(a)].push({a});
     for(const p of records)groups.submitted.push({a:p.assignment||{id:p.assignmentId,title:p.history?.title||'Saved work',status:'archived',work_type:p.history?.work_type},p});
+    const term=search.value.trim().toLowerCase();
+    if(term){
+      for(const id of Object.keys(tabs))groups[id]=groups[id].filter(({a})=>String(a.title||'').toLowerCase().includes(term));
+      if(document.activeElement===search&&!groups[filter].length)filter=Object.keys(tabs).find(id=>groups[id].length)||'ongoing';
+    }
     const rows=groups[filter].filter(({a})=>kind==='all'||workType(a)===kind);
     const recent=({a,p})=>stamp(p?.live?.submitted_at || p?.history?.submitted_at || p?.when || a.created_at);
     rows.sort((x,y)=>sort==='title'?String(x.a.title||'').localeCompare(y.a.title||''):sort==='recent'?recent(y)-recent(x):byDate(x.a,y.a));
@@ -142,7 +161,7 @@ window.MathsideNotebook = (() => {
       <div class="nb-controls">${select('nbType','Filter by type',{all:'All types',written_work:'Activities',performance_task:'Performance tasks'},kind)}
       ${select('nbSort','Sort tasks',{due:'Sort by: Due date',recent:'Sort by: Newest',title:'Sort by: Title'},sort,'sort-ascending')}</div></div>
       <section class="nb-card nb-tasks" aria-label="Tasks"><div class="nb-taskrow nb-labels"><span></span><b>Task name</b><b>Type</b><b>Due date</b><b>Status</b></div>
-      ${rows.map(taskRow).join('')||empty(kind!=='all'?'No matching tasks. Try All types.':filter==='ongoing'?'You have no pending tasks.':filter==='missed'?'No missed work.':'No submissions yet.')}</section>`;
+      ${rows.map(taskRow).join('')||empty(term?'No matching tasks in this view.':kind!=='all'?'No matching tasks. Try All types.':filter==='ongoing'?'You have no pending tasks.':filter==='missed'?'No missed work.':'No submissions yet.')}</section>`;
   }
   function calendar(assignments,records){
     const y=cursor.getFullYear(),m=cursor.getMonth(),now=new Date();
@@ -197,11 +216,15 @@ window.MathsideNotebook = (() => {
   }
   function show(page){
     if(!started)reset();
+    if(page==='todo'||page==='performance')search.value='';
     if(page==='performance'){page='activities';kind='performance_task';filter='submitted';}
     if(page==='todo'){page='activities';filter='ongoing';kind='all';}
     if(page==='feedback')page='grades';
     if(!Object.prototype.hasOwnProperty.call(pages,page))page='overview';
-    menu(false);
+    if(page!=='activities')search.value='';
+    const grade=studentClassForDashboard()?.grade_level;
+    get('nbGrade').textContent=grade?(/^grade/i.test(grade)?grade:'Grade '+grade):'Account';
+    get('nbToday').innerHTML=icon('calendar')+format(new Date(),{weekday:'long',month:'long',day:'numeric',year:'numeric'});
     root.querySelectorAll('nav button').forEach(b=>{
       if(b.dataset.nbGo===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
     });
@@ -227,7 +250,7 @@ window.MathsideNotebook = (() => {
     const b=event.target.closest('button');
     if(!b)return;
     const data=b.dataset;
-    if(b.id==='nbMenu')return menu(get('nbShortcuts').hidden);
+    if(data.nbGo||data.nbTab)search.value='';
     if(b.id==='nbCopy'){
       const el=get('studentAccountUsername'), msg=get('nbCopyStatus');
       if(el.textContent==='—')return;
@@ -265,8 +288,14 @@ window.MathsideNotebook = (() => {
     showStudentPanel('activities');
     get(e.target.id)?.focus({preventScroll:true});
   });
-  document.addEventListener('click',e=>{if(!get('nbShortcuts').hidden&&!e.target.closest('.nb-bar'))menu(false);});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!get('nbShortcuts').hidden){menu(false);get('nbMenu').focus();}});
+  search.addEventListener('input',()=>{
+    kind='all';
+    showStudentPanel('activities');
+    window.scrollTo(0,0);
+  });
+  search.addEventListener('keydown',e=>{
+    if(e.key==='Enter')get('studentMain').focus();
+  });
   get('answerModal').addEventListener('close',()=>{
     if(!root.hidden && ['overview','activities'].includes(activeStudentPanel))showStudentPanel(activeStudentPanel);
   });
