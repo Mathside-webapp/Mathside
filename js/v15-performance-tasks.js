@@ -29,7 +29,6 @@
   const originalOpenStudentResponsePreview = openStudentResponsePreview;
   const originalShowTeacherView = showTeacherView;
   const originalRenderTeacher = renderTeacher;
-  const originalShowStudentPanel = showStudentPanel;
 
   const asPaths = (value, fallback = '') => normalizeStoredPaths(value, fallback);
   const performanceTasks = () => state.assignments.filter(a => isPerformanceTask(a));
@@ -1844,53 +1843,9 @@
   // ---------------------------------------------------------------
   // STUDENT PERFORMANCE TASKS
   // ---------------------------------------------------------------
-  function performanceStatus(a) {
-    const sub = submissionFor(a.id);
-    if (!sub && studentHasRecordedSubmission(a.id)) return { label:'Submitted · Record saved', cls:'submitted' };
-    if (sub) {
-      const late = isLateSubmission(sub, a);
-      if (late) return { label: sub.status === 'graded' ? 'Graded · Late' : 'Submitted Late', cls:'late' };
-      return { label: sub.status === 'graded' ? 'Graded' : 'Submitted', cls: sub.status === 'graded' ? 'graded' : 'submitted' };
-    }
-    if (a.status === 'archived') return { label:'Archived', cls:'archived' };
-    if (a.due_at && new Date(a.due_at).getTime() < Date.now()) return { label:'Missed', cls:'missed' };
-    return { label:'To do', cls:'not-started' };
-  }
-
-  function renderStudentPerformanceTasks() {
-    const list = $('#studentPerformanceList'); if (!list) return;
-    const tasks = performanceTasks().filter(a => a.status === 'published' || a.status === 'archived').sort((a,b)=>(a.due_at?new Date(a.due_at).getTime():Infinity)-(b.due_at?new Date(b.due_at).getTime():Infinity));
-    if (!tasks.length) { list.innerHTML = '<div class="v8-empty"><b>No performance tasks yet.</b>Your teacher’s performance tasks will appear here once posted.</div>'; return; }
-    list.innerHTML = tasks.map(a => {
-      const sub = submissionFor(a.id), history=studentProgressFor(a.id), due = a.due_at ? `Due ${formatDeadlineDate(a.due_at)}` : 'No due date';
-      const archived=a.status==='archived';
-      const st=archived && history?.graded ? {label:'Graded · Archived',cls:'archived'}
-        : archived && history?.submitted ? {label:'Submitted · Archived',cls:'archived'}
-        : performanceStatus(a);
-      const canNewAttempt = !sub || Boolean(sub.resubmit_allowed);
-      const primary = archived ? '<span class="v8-history-tag">Saved record</span>'
-        : sub ? `<button type="button" class="v8-view-button" data-preview-response="${esc(sub.id)}">View</button>`
-        : studentHasRecordedSubmission(a.id) ? '<span class="v8-history-tag">Record saved</span>'
-        : `<button type="button" class="v8-view-button" data-submit-performance="${esc(a.id)}">Open</button>`;
-      const retry = sub && canNewAttempt && a.status !== 'archived' ? `<button type="button" class="v8-resubmit" data-submit-performance="${esc(a.id)}">Submit new attempt</button>` : '';
-      return `<article class="v8-activity-row performance-student-row ${a.status==='archived'?'is-archived':''}"><span class="v8-task-icon orange">▣</span><div class="v8-task-title"><b>${esc(a.title)}</b><small>${esc(sectionLabel(sectionById(a.section_id)))} · ${Number(a.max_points||0)} pts</small></div><span class="v8-due"><span>${esc(due)}</span></span><span class="v8-status ${st.cls}">${st.label}</span>${primary}${retry}</article>`;
-    }).join('');
-  }
+  // Use the shared task list for individual, team and class work.
+  const renderStudentPerformanceTasks = renderStudentAssignments;
   window.renderStudentPerformanceTasks = renderStudentPerformanceTasks;
-
-  showStudentPanel = function(panel='overview') {
-    const allowed = new Set(['overview','activities','performance','grades','todo','calendar','feedback','account']);
-    activeStudentPanel = allowed.has(panel) ? panel : 'overview';
-    $$('[data-student-panel-view]').forEach(view => { const active = view.dataset.studentPanelView === activeStudentPanel; view.hidden = !active; view.classList.toggle('active', active); });
-    $$('[data-student-panel]').forEach(btn => btn.classList.toggle('active', btn.dataset.studentPanel === activeStudentPanel));
-    if (activeStudentPanel === 'activities') renderStudentAssignments();
-    if (activeStudentPanel === 'performance') renderStudentPerformanceTasks();
-    if (activeStudentPanel === 'grades') renderStudentGrades();
-    if (activeStudentPanel === 'account') renderStudentAccount();
-    if (activeStudentPanel === 'overview' && state.profile?.role === 'student') window.MathsideCompetencies?.renderStudent?.();
-    window.MathsideV10?.renderStudentPanel?.(activeStudentPanel);
-    window.MathsideStudent?.syncPanel();
-  };
 
   async function openStudentPerformanceTask(id) {
     const a = assignmentById(id); if (!a || !isPerformanceTask(a)) return;

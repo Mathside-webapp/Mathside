@@ -78,9 +78,6 @@ let editingAssignmentIds = [];
 let missingAnswerResolve = null;
 const selectedStudentIds = new Set();
 const selectedAssignmentIds = new Set();
-let studentTaskFilter = 'ongoing';
-let studentTaskSort = 'newest';
-let studentTaskSearch = '';
 let activeStudentPanel = 'overview';
 let studentGradeWatchTimer = null;
 let studentWorkspacePollBusy = false;
@@ -810,7 +807,6 @@ async function checkStudentGradeUpdates() {
     if (remoteSignature === studentWorkspaceSignature && !periodicRefreshDue) return;
     await loadStudentData();
     notifyUnseenStudentGrades();
-    renderStudentDashboard();
     showStudentPanel(activeStudentPanel);
   } catch (error) {
     console.warn('Student workspace refresh skipped:', error?.message || error);
@@ -994,13 +990,15 @@ function openStudentApp() {
   $('#publicSite').hidden = true;
   $('#teacherApp').hidden = true;
   $('#studentApp').hidden = false;
-  $('#studentWelcome').textContent = `Hi, ${state.profile?.display_name || 'Student'}`;
-  studentTaskFilter = 'ongoing';
-  studentTaskSort = 'newest';
-  studentTaskSearch = '';
-  activeStudentPanel = 'overview';
+  // A restored student session must never inherit a teacher editor.
+  for (const id of ['sectionModal','studentModal','accountsModal','deleteStudentModal',
+    'classStudentsModal','studentTrackingModal','assignmentModal','missingAnswerModal',
+    'assignmentPreviewModal','deleteAssignmentModal','reviewSubmissionModal']) {
+    const dialog = document.getElementById(id);
+    if (dialog?.open) dialog.close();
+  }
+  MathsideNotebook.reset();
   showStudentPanel('overview');
-  renderStudentDashboard();
   startStudentGradeWatcher();
   if (studentLoginAlertsShownFor !== state.user?.id) {
     studentLoginAlertsShownFor = state.user?.id || null;
@@ -1238,7 +1236,6 @@ async function refreshTeacher() {
 
 async function refreshStudent() {
   await loadStudentData();
-  renderStudentDashboard();
   showStudentPanel(activeStudentPanel);
 }
 
@@ -3650,29 +3647,13 @@ $('#confirmDeleteAssignmentBtn')?.addEventListener('click', async () => {
 
 // ---------- STUDENT WORKSPACE NAV ----------
 function showStudentPanel(panel = 'overview') {
-  const allowed = new Set(['overview', 'activities', 'performance', 'grades', 'todo', 'calendar', 'feedback', 'account']);
-  activeStudentPanel = allowed.has(panel) ? panel : 'overview';
-  $$('[data-student-panel-view]').forEach(view => {
-    const active = view.dataset.studentPanelView === activeStudentPanel;
-    view.hidden = !active;
-    view.classList.toggle('active', active);
-  });
-  $$('[data-student-panel]').forEach(btn => btn.classList.toggle('active', btn.dataset.studentPanel === activeStudentPanel));
-  if (activeStudentPanel === 'activities') renderStudentAssignments();
-  if (activeStudentPanel === 'grades') renderStudentGrades();
-  if (activeStudentPanel === 'overview' && state.profile?.role === 'student') window.MathsideCompetencies?.renderStudent?.();
-  if (activeStudentPanel === 'account') renderStudentAccount();
-  window.MathsideV10?.renderStudentPanel?.(activeStudentPanel);
-  window.MathsideStudent?.syncPanel();
+  if (state.profile?.role === 'student') activeStudentPanel = MathsideNotebook.show(panel);
 }
 
-document.addEventListener('click', event => {
-  const btn = event.target.closest('[data-student-panel]');
-  if (!btn) return;
-  showStudentPanel(btn.dataset.studentPanel);
-});
+function renderStudentAssignments() {
+  showStudentPanel(activeStudentPanel);
+}
 
-// ---------- STUDENT DASHBOARD + ASSIGNMENTS ----------
 function studentDisplayName() {
   return state.profile?.display_name || 'Student';
 }
@@ -3716,249 +3697,6 @@ function studentClassForDashboard() {
   return firstAssignment ? sectionById(firstAssignment.section_id) : state.sections?.[0] || null;
 }
 
-function studentScorePercent() {
-  const graded = studentActivityProgress().filter(x => x.graded && x.percent !== null);
-  return graded.length ? Math.round(graded.reduce((sum,x) => sum + x.percent,0) / graded.length) : null;
-}
-
-function renderStudentDashboard() {
-  const activeTasks = state.assignments.filter(a => a.status === 'published' && !a.archived_at);
-  const assigned = activeTasks.length;
-  const completed = activeTasks.filter(a => studentHasRecordedSubmission(a.id)).length;
-  const todo = Math.max(0, assigned - completed);
-  const completion = assigned ? Math.round((completed / assigned) * 100) : 0;
-  const average = studentScorePercent();
-  const profileName = studentDisplayName();
-  const firstName = profileName.trim().split(/\s+/)[0] || 'Student';
-  const studentClass = studentClassForDashboard();
-
-  $('#studentWelcome').textContent = `Hi, ${profileName}`;
-  $('#studentFirstName').textContent = firstName.toUpperCase();
-  $('#studentInitials').textContent = studentInitials(profileName);
-  $('#studentAssignedCount').textContent = assigned;
-  $('#studentCompletedCount').textContent = completed;
-  $('#studentTodoCount').textContent = todo;
-  $('#studentAverageScore').textContent = average == null ? '—' : `${average}%`;
-  $('#studentProgressValue').textContent = `${completion}% complete`;
-  $('#studentProgressBar').style.width = `${completion}%`;
-  $('#studentClassChip').textContent = studentClass?.name || 'My class';
-  $('#studentGradeChip').textContent = `Grade ${studentClass?.grade_level || state.profile?.grade_level || '—'}`;
-
-  if (!assigned) {
-    $('#studentHeroCopy').textContent = 'Your class is ready. New Mathematics tasks will appear here when your teacher posts them.';
-    $('#studentProgressCopy').textContent = 'No assignments yet. Your progress will begin with your first posted task.';
-  } else if (!todo) {
-    $('#studentHeroCopy').textContent = 'You are caught up. Review your feedback and keep the momentum going.';
-    $('#studentProgressCopy').textContent = `You have submitted all ${assigned} of your current tasks.`;
-  } else {
-    $('#studentHeroCopy').textContent = `${todo} task${todo === 1 ? '' : 's'} still waiting. Pick one and make a little progress today.`;
-    $('#studentProgressCopy').textContent = `${completed} of ${assigned} task${assigned === 1 ? '' : 's'} submitted so far.`;
-  }
-
-  renderStudentNextUp();
-  renderStudentRecentFeedback();
-  renderStudentAssignments();
-  renderStudentResponses();
-  renderStudentGrades();
-  renderStudentAccount();
-  window.MathsideDesign?.render();
-}
-
-function renderStudentNextUp() {
-  const holder = $('#studentNextUp');
-  const pending = state.assignments
-    .filter(a => studentNeedsToSubmit(a))
-    .sort((a, b) => {
-      const ad = a.due_at ? new Date(a.due_at).getTime() : Number.MAX_SAFE_INTEGER;
-      const bd = b.due_at ? new Date(b.due_at).getTime() : Number.MAX_SAFE_INTEGER;
-      if (ad !== bd) return ad - bd;
-      return new Date(a.created_at || 0).getTime() - new Date(b.created_at || 0).getTime();
-    });
-
-  if (!pending.length) {
-    holder.innerHTML = `<div class="student-empty-insight"><b>You're caught up.</b><p>There is no unfinished assignment right now.</p><span class="student-done-mark">✓</span></div>`;
-    return;
-  }
-
-  const assignment = pending[0];
-  const section = sectionById(assignment.section_id);
-  const qs = questionsFor(assignment.id);
-  const due = formatDeadlineDate(assignment.due_at);
-  const overdue = assignment.due_at && new Date(assignment.due_at).getTime() < Date.now();
-  holder.innerHTML = `<div class="student-next-content">
-    <h3>${esc(assignment.title)}</h3>
-    <p>${esc(assignment.instructions || 'Open this task and work through it one question at a time.')}</p>
-    <div class="student-next-meta"><span>${esc(sectionLabel(section))}</span><span>${qs.length} question${qs.length === 1 ? '' : 's'}</span>${due ? `<span class="${overdue ? 'is-overdue' : ''}">${overdue ? 'Past due' : 'Due'} ${esc(due)}</span>` : ''}</div>
-    <button class="btn btn-orange" type="button" data-answer-assignment="${assignment.id}">Start this task</button>
-  </div>`;
-}
-
-function renderStudentRecentFeedback() {
-  const holder = $('#studentRecentFeedback');
-  const latest = state.submissions.find(s => s.status === 'graded' || String(s.feedback || '').trim());
-  if (!latest) {
-    holder.innerHTML = `<div class="student-empty-insight"><b>Feedback will appear here.</b><p>Once your teacher reviews your work, their comments and score will be easy to find.</p></div>`;
-    return;
-  }
-  const assignment = assignmentById(latest.assignment_id);
-  const total = assignment ? totalPoints(assignment.id) : 0;
-  const score = latest.status === 'graded' && latest.teacher_score != null ? Number(latest.teacher_score) : Number(latest.auto_score || 0);
-  holder.innerHTML = `<div class="student-feedback-content">
-    <div class="student-feedback-score"><b>${score}</b><span>/ ${total}</span></div>
-    <div><h3>${esc(assignment?.title || 'Reviewed work')}</h3><p>${esc(latest.feedback || (latest.status === 'graded' ? 'Your teacher has reviewed this task.' : 'Your work has been submitted.'))}</p><small>${latest.status === 'graded' ? 'Teacher reviewed' : 'Latest submission'}</small></div>
-  </div>`;
-}
-
-function studentTaskSortValue(assignment, mode) {
-  if (mode === 'due') return assignment.due_at ? new Date(assignment.due_at).getTime() : Number.MAX_SAFE_INTEGER;
-  if (mode === 'oldest') return new Date(assignment.created_at || 0).getTime();
-  if (mode === 'title') return String(assignment.title || '').toLowerCase();
-  if (mode === 'status') {
-    const order = { ongoing: 0, submitted: 1, missed: 2 };
-    return order[studentAssignmentState(assignment)] ?? 9;
-  }
-  return -new Date(assignment.created_at || 0).getTime();
-}
-
-function renderStudentAssignments() {
-  if (window.MathsideStudent) return window.MathsideStudent.renderActivities();
-  const list = $('#studentAssignmentList');
-  if (!list) return;
-  if (!state.assignments.length) {
-    $('#studentTaskSummary').textContent = 'No tasks yet. Your teacher’s assignments will appear here.';
-    list.innerHTML = `<div class="assignment-empty student-empty-state"><b>No assignments yet.</b><span>When your teacher posts a Mathematics task, it will show up here.</span></div>`;
-    return;
-  }
-
-  const needle = studentTaskSearch.trim().toLowerCase();
-  let filtered = state.assignments.filter(a => !isPerformanceTask(a)).filter(a => {
-    if (a.status === 'archived' || a.archived_at) return false;
-    const matchesStatus = studentTaskFilter === 'all' || studentAssignmentState(a) === studentTaskFilter;
-    const matchesSearch = !needle || `${a.title || ''} ${a.instructions || ''} ${sectionLabel(sectionById(a.section_id))}`.toLowerCase().includes(needle);
-    return matchesStatus && matchesSearch;
-  });
-
-  filtered = [...filtered].sort((a, b) => {
-    const av = studentTaskSortValue(a, studentTaskSort);
-    const bv = studentTaskSortValue(b, studentTaskSort);
-    if (typeof av === 'string') return av.localeCompare(String(bv));
-    return av - bv;
-  });
-
-  const labels = { ongoing: 'ongoing activities', submitted: 'submitted activities', missed: 'missed activities' };
-  $('#studentTaskSummary').textContent = `${filtered.length} ${labels[studentTaskFilter] || 'tasks'} shown${needle ? ` for “${studentTaskSearch.trim()}”` : ''}.`;
-  $$('.student-filter').forEach(btn => btn.classList.toggle('active', btn.dataset.studentFilter === studentTaskFilter));
-  if ($('#studentTaskSort')) $('#studentTaskSort').value = studentTaskSort;
-  if ($('#studentTaskSearch') && $('#studentTaskSearch').value !== studentTaskSearch) $('#studentTaskSearch').value = studentTaskSearch;
-
-  if (!filtered.length) {
-    list.innerHTML = `<div class="assignment-empty student-empty-state"><b>Nothing matches this view.</b><span>Change the filter, sorting, or search to find another activity.</span></div>`;
-    return;
-  }
-
-  list.innerHTML = filtered.map(a => {
-    const submitted = submissionFor(a.id);
-    const qs = questionsFor(a.id);
-    const section = sectionById(a.section_id);
-    const total = totalPoints(a.id);
-    const taskState = studentAssignmentState(a);
-    const due = formatDeadlineDate(a.due_at);
-    const overdue = !submitted && a.due_at && new Date(a.due_at).getTime() < Date.now();
-    const lateSubmission = Boolean(submitted && a.due_at && submitted.submitted_at && new Date(submitted.submitted_at).getTime() > new Date(a.due_at).getTime());
-    let status = overdue ? 'Missed' : 'Ongoing';
-    let statusClass = overdue ? 'status-overdue' : 'status-todo';
-    if (a.status === 'archived') {
-      status = submitted ? 'Submitted · Archived' : 'Archived';
-      statusClass = 'status-submitted';
-    } else if (submitted) {
-      status = lateSubmission ? 'Submitted Late' : 'Submitted';
-      statusClass = lateSubmission ? 'status-late' : 'status-submitted';
-      if (submitted.resubmit_allowed) {
-        status = `${lateSubmission ? 'Submitted Late' : 'Submitted'} · New attempt allowed`;
-        statusClass = 'status-todo';
-      }
-    }
-    const canSubmit = a.status !== 'archived' && (!submitted || (Boolean(a.allow_resubmission) && Boolean(submitted?.resubmit_allowed)));
-    const actionLabel = a.status === 'archived' ? 'Archived' : submitted ? (canSubmit ? 'Submit again' : 'Submitted') : overdue ? 'Submit late' : 'Open task';
-    return `<article class="assignment-card student-task-card ${taskState}">
-      <div class="assignment-thumb">${a.image_url ? `<img src="${esc(a.image_url)}" alt="Assignment image" data-assignment-storage-path="${esc(a.image_path || '')}">` : iconSvg('calculator', 'assignment-line-icon')}</div>
-      <div class="student-task-body">
-        <span class="student-card-section-name">${esc(section?.name || 'Class')}</span>
-        <div class="student-task-title-row"><h3>${esc(a.title)}</h3><span class="student-status ${statusClass}">${esc(status)}</span></div>
-        <p>${esc(a.instructions || 'Open the task and submit your answers.')}</p>
-        <div class="assignment-meta">
-          ${section?.grade_level ? `<span class="meta-chip">Grade ${esc(section.grade_level)}</span>` : ''}
-          <span class="meta-chip">${qs.length} question${qs.length === 1 ? '' : 's'}</span>
-          ${due ? `<span class="meta-chip deadline-chip ${(overdue || lateSubmission) ? 'meta-overdue' : ''}">${lateSubmission ? 'Submitted late · Deadline' : overdue ? 'Past due' : 'Deadline'} ${esc(due)}</span>` : `<span class="meta-chip deadline-chip no-deadline">No deadline</span>`}
-          ${submitted?.attempt_count ? `<span class="meta-chip">Attempt ${Number(submitted.attempt_count)}</span>` : ''}
-        </div>
-        ${submitted?.feedback ? `<div class="student-inline-feedback"><b>Teacher feedback:</b> ${esc(submitted.feedback)}</div>` : ''}
-      </div>
-      <div class="student-task-actions">
-        ${submitted ? `<button class="btn btn-light" type="button" data-preview-response="${submitted.id}">Preview response</button>` : ''}
-        <button class="btn ${canSubmit ? 'btn-orange' : 'btn-light'}" data-answer-assignment="${a.id}" ${canSubmit ? '' : 'disabled'}>${actionLabel}</button>
-      </div>
-    </article>`;
-  }).join('');
-}
-
-document.addEventListener('click', event => {
-  const filter = event.target.closest('[data-student-filter]');
-  if (!filter) return;
-  studentTaskFilter = filter.dataset.studentFilter || 'all';
-  renderStudentAssignments();
-});
-
-$('#studentTaskSort')?.addEventListener('change', event => {
-  studentTaskSort = event.currentTarget.value || 'newest';
-  renderStudentAssignments();
-});
-
-$('#studentTaskSearch')?.addEventListener('input', event => {
-  studentTaskSearch = event.currentTarget.value || '';
-  renderStudentAssignments();
-});
-
-function renderStudentResponses() {
-  const list = $('#studentResponseList');
-  if (!list) return;
-  const submissions = [...state.submissions].sort((a, b) => new Date(b.submitted_at || 0).getTime() - new Date(a.submitted_at || 0).getTime());
-  $('#studentResponseCount').textContent = `${submissions.length} response${submissions.length === 1 ? '' : 's'}`;
-  if (!submissions.length) {
-    list.innerHTML = `<div class="assignment-empty student-empty-state"><b>No submitted work yet.</b><span>Your answers will appear here after you submit an activity.</span></div>`;
-    return;
-  }
-  list.innerHTML = submissions.map(submission => {
-    const assignment = assignmentById(submission.assignment_id);
-    const total = assignment ? totalPoints(assignment.id) : 0;
-    const score = submission.status === 'graded' && submission.teacher_score != null ? Number(submission.teacher_score) : Number(submission.auto_score || 0);
-    return `<article class="student-response-card">
-      <div class="student-response-icon">${submission.status === 'graded' ? '✓' : '↗'}</div>
-      <div class="student-response-body"><div class="student-response-title"><h3>${esc(assignment?.title || 'Activity')}</h3><span class="student-status ${submission.status === 'graded' ? 'status-graded' : 'status-submitted'}">${submission.status === 'graded' ? 'Graded' : 'Submitted'}</span></div><p>${esc(sectionLabel(sectionById(assignment?.section_id)))}</p><div class="assignment-meta"><span class="meta-chip">Score ${score}/${total}</span><span class="meta-chip">Attempt ${Number(submission.attempt_count || 1)}</span><span class="meta-chip">${esc(formatStudentDate(submission.submitted_at) || 'Submitted')}</span></div></div>
-      <button class="btn btn-orange" type="button" data-preview-response="${submission.id}">Preview response</button>
-    </article>`;
-  }).join('');
-}
-
-function renderStudentGrades() {
-  if (window.MathsideStudent) return window.MathsideStudent.renderGrades();
-  const list = $('#studentGradeList');
-  if (!list) return;
-  const graded = state.submissions.filter(s => s.status === 'graded').sort((a,b) => new Date(b.graded_at || b.updated_at || 0).getTime() - new Date(a.graded_at || a.updated_at || 0).getTime());
-  $('#studentGradedCount').textContent = `${graded.length} graded`;
-  if (!graded.length) {
-    list.innerHTML = `<div class="assignment-empty student-empty-state"><b>No teacher-reviewed grades yet.</b><span>Submitted work will appear here after your teacher grades it.</span></div>`;
-    return;
-  }
-  list.innerHTML = graded.map(submission => {
-    const assignment = assignmentById(submission.assignment_id);
-    const total = assignment ? totalPoints(assignment.id) : 0;
-    const score = Number(submission.teacher_score ?? submission.auto_score ?? 0);
-    const percent = total ? Math.round(score / total * 100) : 0;
-    return `<article class="student-grade-card"><div class="student-grade-score"><b>${score}</b><span>/ ${total}</span><small>${percent}%</small></div><div class="student-grade-body"><h3>${esc(assignment?.title || 'Activity')}</h3><p>${esc(submission.feedback || 'Your teacher reviewed this activity.')}</p><div class="assignment-meta"><span class="meta-chip">${esc(sectionLabel(sectionById(assignment?.section_id)))}</span><span class="meta-chip">Attempt ${Number(submission.attempt_count || 1)}</span></div></div><button class="btn btn-light" type="button" data-preview-response="${submission.id}">View response</button></article>`;
-  }).join('');
-}
-
 function renderStudentAccount() {
   if (!$('#studentAccountName')) return;
   const profile = state.profile || {};
@@ -3969,7 +3707,6 @@ function renderStudentAccount() {
   $('#studentAccountClass').textContent = studentClass?.name || 'Not assigned';
   $('#studentAccountGrade').textContent = studentClass?.grade_level ? `Grade ${studentClass.grade_level}` : (profile.grade_level ? `Grade ${profile.grade_level}` : '—');
   $('#studentAccountGender').textContent = profile.gender || 'Not specified';
-  window.MathsideStudent?.renderIdentity();
 }
 
 async function openStudentResponsePreview(submissionId) {

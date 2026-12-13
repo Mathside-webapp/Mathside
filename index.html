@@ -46,6 +46,7 @@
 <link rel="stylesheet" href="css/mathside-question-tools.css?v=1.1-choice-labels"/>
 <link rel="stylesheet" href="css/network-button-states.css?v=1.0"/>
 <link rel="stylesheet" href="css/mathside-push.css?v=1.0">
+<link rel="stylesheet" href="css/student-notebook.css?v=1">
 </head>
 <body>
 <dialog class="app-loading" hidden="" id="appLoading" aria-labelledby="loadingTitle" aria-describedby="loadingMessage">
@@ -393,62 +394,36 @@
 </div>
 </section>
 <!-- STUDENT APP -->
-<section class="v8-shell" data-avatar="neutral" hidden="" id="studentApp">
-<aside aria-label="Student navigation" class="v8-sidebar" id="studentMobileDrawer">
-<div class="v8-mobile-drawer-top">
-<a class="v8-brand" data-student-panel="overview" href="#"><img alt="" aria-hidden="true" class="v8-logo-icon" src="assets/mathside-icon.svg?v=12.3"/><span>Mathside</span></a>
-<button aria-label="Close student menu" class="v8-mobile-drawer-close" id="studentMenuClose" type="button">×</button>
-</div>
-<div aria-label="Student account" class="v8-mobile-tools" id="studentMobileTools"></div>
-<nav aria-label="Student workspace" class="v8-nav"><button class="v8-nav-link active" data-student-panel="overview" type="button"><svg aria-hidden="true" class="v8-icon" viewbox="0 0 24 24"><path d="m3 10 9-7 9 7M5 9v12h5v-7h4v7h5V9"></path></svg><span>Overview</span></button><button class="v8-nav-link" data-student-panel="activities" type="button"><svg aria-hidden="true" class="v8-icon" viewbox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h5"></path></svg><span>Activities</span></button><button class="v8-nav-link" data-student-panel="performance" type="button"><svg aria-hidden="true" class="v8-icon" viewbox="0 0 24 24"><path d="M4 5h16v14H4zM8 9h8M8 13h5M7 3v4M17 3v4"></path></svg><span>Performance Tasks</span></button><button class="v8-nav-link" data-student-panel="grades" type="button"><svg aria-hidden="true" class="v8-icon" viewbox="0 0 24 24"><path d="M3 13h4v8H3zM10 8h4v13h-4zM17 3h4v18h-4z"></path></svg><span>Grades &amp; Feedback</span></button><button class="v8-nav-link" data-student-panel="todo" type="button"><svg aria-hidden="true" class="v8-icon" viewbox="0 0 24 24"><path d="M5 12.5 10 17l9-10M4 4h10M4 8h7"></path></svg><span>To-Do</span><span class="v10-nav-badge" hidden="" id="studentTodoNavBadge">0</span></button><button class="v8-nav-link" data-student-panel="calendar" type="button"><svg aria-hidden="true" class="v8-icon" viewbox="0 0 24 24"><rect height="16" rx="2" width="18" x="3" y="5"></rect><path d="M7 2v6M17 2v6M3 11h18"></path></svg><span>Calendar</span></button><button class="v8-nav-link" data-student-panel="feedback" type="button"><svg aria-hidden="true" class="v8-icon" viewbox="0 0 24 24"><path d="M3 4h18v14H9l-5 4v-4H3zM7 8h10M7 12h7"></path></svg><span>Feedback Inbox</span><span class="v10-nav-badge" hidden="" id="studentFeedbackNavBadge">0</span></button><button class="v8-nav-link" data-student-panel="account" type="button"><svg aria-hidden="true" class="v8-icon" viewbox="0 0 24 24"><circle cx="12" cy="7" r="4"></circle><path d="M4 22v-3a8 8 0 0 1 16 0v3z"></path></svg><span>Account</span></button></nav><div aria-hidden="true" class="v8-sidebar-sketch"></div></aside>
-<button aria-label="Close student menu" class="v8-student-backdrop" hidden="" id="studentMenuBackdrop" type="button"></button>
-<div class="v8-workspace">
-<header class="v8-topbar"><div aria-hidden="true" class="v8-ribbon"></div><button aria-controls="studentMobileDrawer" aria-expanded="false" aria-label="Open student menu" class="v8-student-menu-toggle" id="studentMenuToggle" type="button"><svg aria-hidden="true" class="v8-icon" viewbox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button><button aria-label="Open my account" class="v8-user-menu" data-student-panel="account" type="button"><span aria-hidden="true" class="v8-avatar v8-header-avatar" data-v8-avatar="">ST</span><span><b id="studentWelcome">Student</b><small id="v8HeaderGrade">My classroom</small></span><svg aria-hidden="true" class="v8-icon" viewbox="0 0 24 24"><path d="m6 9 6 6 6-6"></path></svg></button></header>
-<main class="v8-main" id="studentMain" tabindex="-1">
-<section aria-label="Overview" class="student-panel-view active v8-overview" data-student-panel-view="overview">
-<div class="v8-hero"><div class="v8-hero-copy"><span class="v20-student-eyebrow"><b>00</b> / YOUR LEARNING HOME</span><h1><span id="v8Greeting">Good morning,</span><br/><span class="v8-greeting-name" id="v8GreetingName">Student!</span> <span aria-hidden="true" class="v8-wave">👋</span></h1><p>Keep going! Every problem you solve<br/>brings you closer to your goals.</p></div><div aria-hidden="true" class="v8-character"><img alt="" hidden="" id="v8HeroCharacter"/><div class="v8-neutral-hero"><svg aria-hidden="true" class="v8-icon" viewbox="0 0 24 24"><path d="m1 8 11-5 11 5-11 5zM5 11v7l7 4 7-4v-7M22 9v8"></path></svg><span>Let’s learn<br/>something new!</span></div></div><div aria-hidden="true" class="v8-encouragement">Small<br/>Progress<br/>Big Results!<span></span></div><span aria-hidden="true" class="v8-hero-sparks">✦</span></div>
-<section aria-label="Learning summary" class="v8-metrics"><article class="v8-metric"><span class="v8-metric-icon"><svg aria-hidden="true" class="v8-icon" viewbox="0 0 24 24"><path d="m12 2 3.1 6.3 7 .9-5 4.9 1.2 7L12 18l-6.3 3.1 1.2-7-5-4.9 7-.9z"></path></svg></span><div><h3>Average Grade</h3><strong data-v8-metric="average">—</strong><small data-v8-note="average"></small><span class="v8-micro" data-v8-detail="average"></span></div></article><article class="v8-metric"><span class="v8-metric-icon"><svg aria-hidden="true" class="v8-icon" viewbox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h5"></path></svg></span><div><h3>Total Activities</h3><strong data-v8-metric="total">—</strong><small data-v8-note="total"></small><span class="v8-micro" data-v8-detail="total"></span></div></article><article class="v8-metric"><span class="v8-metric-icon"><svg aria-hidden="true" class="v8-icon" viewbox="0 0 24 24"><path d="M7 3h10v6a5 5 0 0 1-10 0zM7 5H3v3a5 5 0 0 0 5 5M17 5h4v3a5 5 0 0 1-5 5M12 14v6M7 22h10"></path></svg></span><div><h3>Highest Score</h3><strong data-v8-metric="highest">—</strong><small data-v8-note="highest"></small><span class="v8-micro" data-v8-detail="highest"></span></div></article></section>
-<section class="v22-dashboard-competencies v8-paper" aria-labelledby="v22CompetencyHeading">
-<header class="v8-section-heading v22-competency-heading"><div><span class="v22-section-kicker">YOUR LEARNING MILESTONES</span><h2 id="v22CompetencyHeading"><svg aria-hidden="true" class="v8-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>Competencies</h2><p>Follow your skills, scores, and progress in one place.</p></div></header>
-<div id="ctStudentContent" class="ct-student-content" aria-live="polite"><div class="v20-ct-state">Preparing your competency progress…</div></div>
-</section>
-<section class="v8-upcoming v8-paper"><header class="v8-section-heading"><h2><svg aria-hidden="true" class="v8-icon" viewbox="0 0 24 24"><rect height="17" rx="2" width="18" x="3" y="5"></rect><path d="M7 2v6M17 2v6M3 11h18M8 16l3 3 5-5"></path></svg>Upcoming Tasks</h2><button data-v8-action="view-tasks" type="button">View All</button></header><div id="v8UpcomingList"></div></section>
-</section>
-<section class="student-panel-view" data-student-panel-view="activities" hidden="">
-<header class="v8-page-heading v20-student-heading"><div class="v22-mobile-illustration" aria-hidden="true"></div><div class="v22-header-label"><span class="v8-page-icon"><svg aria-hidden="true" class="v8-icon" viewbox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h5"></path></svg></span><div><span class="v20-student-eyebrow"><b>01</b> / THE PRACTICE STUDIO</span><h1>Activities</h1><p>Complete your activities and try your best!</p></div></div></header>
-<div aria-label="Filter activities by status" class="student-activity-tabs" role="group"><button class="student-filter active" data-student-filter="ongoing" type="button"><span>To do</span><strong data-student-filter-count="ongoing">0</strong></button><button class="student-filter" data-student-filter="submitted" type="button"><span>Submitted</span><strong data-student-filter-count="submitted">0</strong></button><button class="student-filter" data-student-filter="missed" type="button"><span>Missed</span><strong data-student-filter-count="missed">0</strong></button></div>
-<p aria-live="polite" class="v8-sr" id="studentTaskSummary"></p><div class="v8-activity-list" id="studentAssignmentList"></div>
-</section>
-<section class="student-panel-view" data-student-panel-view="performance" hidden="">
-<header class="v8-page-heading v20-student-heading"><div class="v22-mobile-illustration" aria-hidden="true"></div><div class="v22-header-label"><span class="v8-page-icon"><svg aria-hidden="true" class="v8-icon" viewbox="0 0 24 24"><path d="M4 5h16v14H4zM8 9h8M8 13h5M7 3v4M17 3v4"></path></svg></span><div><span class="v20-student-eyebrow"><b>02</b> / THE PROJECT LAB</span><h1>Performance Tasks</h1><p>View instructions, reference pictures and rubrics, then upload pictures of your output.</p></div></div></header>
-<div class="v8-activity-list" id="studentPerformanceList"></div>
-</section>
-<section class="student-panel-view" data-student-panel-view="grades" hidden="">
-<header class="v8-page-heading v20-student-heading"><div class="v22-mobile-illustration" aria-hidden="true"></div><div class="v22-header-label"><span class="v8-page-icon"><svg aria-hidden="true" class="v8-icon" viewbox="0 0 24 24"><path d="M3 13h4v8H3zM10 8h4v13h-4zM17 3h4v18h-4z"></path></svg></span><div><span class="v20-student-eyebrow"><b>03</b> / THE REVIEW DESK</span><h1>Grades &amp; Feedback</h1><p>See how you’re doing and read feedback from your teacher.</p></div></div></header>
-<section aria-label="Learning summary" class="v8-metrics"><article class="v8-metric"><span class="v8-metric-icon"><svg aria-hidden="true" class="v8-icon" viewbox="0 0 24 24"><path d="m12 2 3.1 6.3 7 .9-5 4.9 1.2 7L12 18l-6.3 3.1 1.2-7-5-4.9 7-.9z"></path></svg></span><div><h3>Average Grade</h3><strong data-v8-metric="average">—</strong><small data-v8-note="average"></small><span class="v8-micro" data-v8-detail="average"></span></div></article><article class="v8-metric"><span class="v8-metric-icon"><svg aria-hidden="true" class="v8-icon" viewbox="0 0 24 24"><path d="M7 3h10v6a5 5 0 0 1-10 0zM7 5H3v3a5 5 0 0 0 5 5M17 5h4v3a5 5 0 0 1-5 5M12 14v6M7 22h10"></path></svg></span><div><h3>Highest Score</h3><strong data-v8-metric="highest">—</strong><small data-v8-note="highest"></small><span class="v8-micro" data-v8-detail="highest"></span></div></article><article class="v8-metric"><span class="v8-metric-icon"><svg aria-hidden="true" class="v8-icon" viewbox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h5"></path></svg></span><div><h3>Total Activities</h3><strong data-v8-metric="total">—</strong><small data-v8-note="total"></small><span class="v8-micro" data-v8-detail="total"></span></div></article></section>
-<section class="v8-feedback v8-paper"><header class="v8-section-heading"><h2><svg aria-hidden="true" class="v8-icon" viewbox="0 0 24 24"><path d="M3 4h18v14H9l-5 4v-4H3zM7 8h10M7 12h7"></path></svg>Recent Feedback</h2><span class="v8-sr" id="studentGradedCount">0 graded</span></header><div class="v8-feedback-list" id="studentGradeList"></div></section>
-</section>
-<section class="student-panel-view v10-student-feature" data-student-panel-view="todo" hidden="">
-<header class="v8-page-heading v20-student-heading"><div class="v22-mobile-illustration" aria-hidden="true"></div><div class="v22-header-label"><span class="v8-page-icon"><svg aria-hidden="true" class="v8-icon" viewbox="0 0 24 24"><path d="M5 12.5 10 17l9-10M4 4h10M4 8h7"></path></svg></span><div><span class="v20-student-eyebrow"><b>04</b> / YOUR DAILY PLAN</span><h1>To-Do List</h1><p>Your unfinished work, arranged by what needs attention first.</p></div></div></header>
-<div class="v10-todo-summary" id="studentTodoSummary"></div><div class="v10-todo-list" id="studentTodoList"></div>
-</section>
-<section class="student-panel-view v10-student-feature" data-student-panel-view="calendar" hidden="">
-<header class="v8-page-heading v20-student-heading"><div class="v22-mobile-illustration" aria-hidden="true"></div><div class="v22-header-label"><span class="v8-page-icon"><svg aria-hidden="true" class="v8-icon" viewbox="0 0 24 24"><rect height="16" rx="2" width="18" x="3" y="5"></rect><path d="M7 2v6M17 2v6M3 11h18"></path></svg></span><div><span class="v20-student-eyebrow"><b>05</b> / THE STUDY CALENDAR</span><h1>Student Calendar</h1><p>Highlighted days have deadlines. Tap a day to see the details below.</p></div></div></header>
-<section class="v10-calendar-card v8-paper"><div class="v10-calendar-head"><button aria-label="Previous month" class="v10-calendar-nav" id="calendarPrevBtn" type="button">‹</button><h2 id="calendarMonthLabel">Month</h2><button aria-label="Next month" class="v10-calendar-nav" id="calendarNextBtn" type="button">›</button></div><div class="v10-calendar-weekdays"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div><div class="v10-calendar-grid" id="studentCalendarGrid"></div></section><section class="v10-calendar-agenda v8-paper"><header class="v8-section-heading"><h2 id="studentCalendarAgendaTitle">Deadlines this month</h2><small>Tap a highlighted day to show only that day.</small></header><div id="studentCalendarAgenda"></div></section>
-</section>
-<section class="student-panel-view v10-student-feature" data-student-panel-view="feedback" hidden="">
-<header class="v8-page-heading v20-student-heading"><div class="v22-mobile-illustration" aria-hidden="true"></div><div class="v22-header-label"><span class="v8-page-icon"><svg aria-hidden="true" class="v8-icon" viewbox="0 0 24 24"><path d="M3 4h18v14H9l-5 4v-4H3zM7 8h10M7 12h7"></path></svg></span><div><span class="v20-student-eyebrow"><b>06</b> / TEACHER FEEDBACK</span><h1>Teacher Feedback Inbox</h1><p>All reviewed work and teacher comments in one place.</p></div></div></header>
-<div class="v10-feedback-inbox" id="studentFeedbackInbox"></div>
-</section>
-<section class="student-panel-view" data-student-panel-view="account" hidden="">
-<header class="v8-page-heading v20-student-heading"><div class="v22-mobile-illustration" aria-hidden="true"></div><div class="v22-header-label"><span class="v8-page-icon"><svg aria-hidden="true" class="v8-icon" viewbox="0 0 24 24"><circle cx="12" cy="7" r="4"></circle><path d="M4 22v-3a8 8 0 0 1 16 0v3z"></path></svg></span><div><span class="v20-student-eyebrow"><b>07</b> / YOUR SPACE</span><h1>Account</h1><p>Your student information.</p></div></div></header>
-<div class="v8-account-layout"><article class="v8-profile v8-paper"><div class="v8-profile-picture"><div aria-hidden="true" class="v8-avatar" data-v8-avatar="">ST</div></div><h2 id="studentAccountName">Student</h2><p>Student account</p><span class="v8-student-badge">STUDENT</span></article>
-<div class="v8-account-details v8-paper"><article><span class="v8-detail-icon"><svg aria-hidden="true" class="v8-icon" viewbox="0 0 24 24"><circle cx="12" cy="7" r="4"></circle><path d="M4 22v-3a8 8 0 0 1 16 0v3z"></path></svg></span><div><span>Username</span><b id="studentAccountUsername">—</b></div><button aria-label="Copy username" class="v8-copy" data-v8-action="copy-username" type="button"><svg aria-hidden="true" class="v8-icon" viewbox="0 0 24 24"><path d="M9 7H5v15h11v-4M9 2h8l4 4v12H9zM17 2v5h4"></path></svg></button></article><article><span class="v8-detail-icon"><svg aria-hidden="true" class="v8-icon" viewbox="0 0 24 24"><path d="m1 8 11-5 11 5-11 5zM5 11v7l7 4 7-4v-7M22 9v8"></path></svg></span><div><span>Class</span><b id="studentAccountClass">—</b></div></article><article><span class="v8-detail-icon"><svg aria-hidden="true" class="v8-icon" viewbox="0 0 24 24"><path d="M2 4c4-2 7-2 10 0 3-2 6-2 10 0v17c-4-2-7-2-10 0-3-2-6-2-10 0zM12 4v17"></path></svg></span><div><span>Grade Level</span><b id="studentAccountGrade">—</b></div></article><article><span class="v8-detail-icon"><svg aria-hidden="true" class="v8-icon" viewbox="0 0 24 24"><circle cx="12" cy="7" r="4"></circle><path d="M4 22v-3a8 8 0 0 1 16 0v3z"></path></svg></span><div><span>Gender</span><b id="studentAccountGender">Not specified</b></div></article></div>
-</div><div class="v8-account-footer"><p aria-live="polite" id="v8AccountStatus"></p><button class="v8-signout mathside-enable-push" data-mathside-push-enable type="button">&#128276; Enable notifications</button><button class="v8-signout" id="studentSignout" type="button"><svg aria-hidden="true" class="v8-icon" viewbox="0 0 24 24"><path d="M10 4H4v16h6M13 8l4 4-4 4M8 12h13"></path></svg>Sign out</button></div>
-</section>
-</main>
-</div>
-<div hidden="" id="v8LegacyHooks"><div id="studentFirstName"></div><div id="studentHeroCopy"></div><div id="studentClassChip"></div><div id="studentGradeChip"></div><div id="studentInitials"></div><div id="studentAssignedCount"></div><div id="studentCompletedCount"></div><div id="studentTodoCount"></div><div id="studentAverageScore"></div><div id="studentProgressValue"></div><div id="studentProgressBar"></div><div id="studentProgressCopy"></div><div id="studentNextUpCard"></div><div id="studentNextUp"></div><div id="studentRecentFeedback"></div><div id="studentAccountInitials"></div></div>
+<section id="studentApp" class="nb" hidden>
+  <header class="nb-bar">
+    <button type="button" class="nb-logo" data-nb-go="overview" aria-label="Mathside home"><img src="assets/mathside-icon.svg?v=12.3" alt="">MATHSIDE</button>
+    <nav aria-label="Student navigation" id="nbNav"></nav>
+    <button type="button" id="nbMenu" aria-expanded="false" aria-controls="nbShortcuts" aria-label="Quick links"></button>
+    <div id="nbShortcuts" hidden></div>
+  </header>
+  <main id="studentMain" tabindex="-1">
+    <div id="nbView"></div>
+    <section id="nbAccount" hidden>
+      <div class="nb-cols nb-profile">
+        <article class="nb-card nb-identity">
+          <span id="studentAccountInitials"></span><h2 id="studentAccountName"></h2>
+          <span class="nb-tag">Student</span>
+          <button class="nb-outline mathside-enable-push" data-mathside-push-enable type="button">Enable notifications</button>
+          <button class="nb-outline" id="studentSignout" type="button">Sign out</button>
+        </article>
+        <article class="nb-card">
+          <h2>Account details</h2>
+          <dl>
+            <dt>Username</dt><dd><span id="studentAccountUsername"></span><button type="button" id="nbCopy" aria-label="Copy username"></button></dd>
+            <dt>Class</dt><dd id="studentAccountClass"></dd>
+            <dt>Grade level</dt><dd id="studentAccountGrade"></dd>
+            <dt>Gender</dt><dd id="studentAccountGender"></dd>
+          </dl>
+          <p role="status" id="nbCopyStatus"></p>
+        </article>
+      </div>
+    </section>
+  </main>
 </section>
 <!-- CREATE CLASS MODAL -->
 <dialog class="modal orange-create-modal" id="sectionModal">
@@ -1029,7 +1004,8 @@
 <script src="js/network-button-states.js?v=1.0"></script>
 <script src="js/mathside-auth-storage.js?v=1.0"></script>
 <script src="js/mathside-push.js?v=1.1-no-auto-permission"></script>
-<script src="js/app.js?v=27-android-session-restore"></script>
+<script src="js/student-notebook.js?v=1"></script>
+<script src="js/app.js?v=28-notebook"></script>
 <dialog id="ctCreateOverlay" class="ct-create-overlay" aria-labelledby="ctCreateTitle"><section class="ct-create-modal"><button id="ctCreateClose" type="button" class="ct-create-x" aria-label="Close">&times;</button><div class="ct-create-icon">+</div><h2 id="ctCreateTitle">Create New Competency</h2><p>Enter the name of the learning competency.</p><form id="ctCreateForm"><label for="ctCreateName">Competency name</label><input id="ctCreateName" maxlength="180" autocomplete="off" placeholder="e.g., Simplifying Radical Expressions" required><div id="ctCreateError" class="ct-create-error" role="alert" hidden></div><div class="ct-create-actions"><button id="ctCreateCancel" type="button" class="ct-create-cancel">Cancel</button><button id="ctCreateSubmit" type="submit" class="ct-create-submit">Add Competency</button></div></form></section></dialog>
 <dialog id="ctDeleteDialog" class="ct-delete-dialog" aria-labelledby="ctDeleteTitle" aria-describedby="ctDeleteDescription">
   <section class="ct-delete-card">
@@ -1041,12 +1017,11 @@
     <div class="ct-delete-actions"><button type="button" class="btn btn-light" id="ctDeleteCancel">Cancel</button><button type="button" class="btn ct-delete-confirm" id="ctDeleteConfirm">Delete competency</button></div>
   </section>
 </dialog>
-<script src="js/competency-tracker.js?v=21.0-student-repair"></script>
-<script src="js/student-v8.js?v=15.3-overdue-history-fix"></script>
+<script src="js/competency-tracker.js?v=22-notebook"></script>
 <script src="js/v10-features.js?v=25-no-notifications"></script>
 <script src="js/design-v9.js?v=9"></script>
 <script src="js/v12-archive-features.js?v=24.18-class-record-retention-1"></script>
-<script src="js/v15-performance-tasks.js?v=25-teacher-attachments"></script>
+<script src="js/v15-performance-tasks.js?v=26-notebook"></script>
 <script src="js/friendly-editors.js?v=1"></script>
 <script src="js/orange-exact-forms.js?v=3"></script>
 </body>

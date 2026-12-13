@@ -232,42 +232,10 @@
         history:Array.isArray(item.history)?item.history:[]
       }));
       if(!items.length){
-        root.innerHTML='<div class="v20-ct-state v20-ct-welcome"><span class="v20-ct-state-icon" aria-hidden="true">◎</span><h3>Your competencies will appear on your Dashboard</h3><p>Your teacher hasn’t linked any of your assigned activities to a competency yet. Once they do, you’ll see milestones here—even before a score is recorded.</p><button type="button" class="v20-ct-retry">Refresh progress</button></div>';
+        root.innerHTML='<div class="v20-ct-state v20-ct-welcome"><span class="v20-ct-state-icon" aria-hidden="true">◎</span><h3>No competencies linked yet</h3><p>Your teacher hasn’t linked any of your assigned activities to a competency yet. Once they do, you’ll see milestones here—even before a score is recorded.</p><button type="button" class="v20-ct-retry">Refresh progress</button></div>';
         root.querySelector('.v20-ct-retry')?.addEventListener('click',student);return;
       }
-      const mastered=items.filter(c=>(c.teacherLevel||suggestedLevel(c.percent)).toLowerCase()==='mastered').length;
-      const assessed=items.filter(c=>c.percent!==null && Number.isFinite(c.percent));
-      const avg=assessed.length?Math.round(assessed.reduce((t,c)=>t+c.percent,0)/assessed.length):null;
-      root.innerHTML=`
-        <div class="v20-ct-overview">
-          <div class="v20-ct-stat"><span>Total competencies</span><strong>${items.length}</strong><small>Your learning milestones</small></div>
-          <div class="v20-ct-stat"><span>Mastered</span><strong>${mastered}</strong><small>Skills you have demonstrated</small></div>
-          <div class="v20-ct-stat"><span>Average progress</span><strong>${avg===null?'—':avg+'%'}</strong><small>${assessed.length} assessed competenc${assessed.length===1?'y':'ies'}</small></div>
-        </div>
-        <section class="v20-ct-journey" aria-labelledby="v20CtJourneyTitle">
-          <div class="v20-ct-journey-head"><div><span class="v20-ct-overline">YOUR LEARNING PATH</span><h2 id="v20CtJourneyTitle">One skill at a time.</h2><p>Tap a circle to see your score and assessment history.</p></div><button type="button" class="v20-ct-retry v20-ct-refresh">↻ Refresh</button></div>
-          <div class="ct-line-scroll" aria-label="Competency milestones"><div class="ct-line">${items.map((c,i)=>`<button type="button" class="ct-node ${c.percent===null?'ct-unassessed':(c.teacherLevel||suggestedLevel(c.percent)).toLowerCase()==='mastered'?'ct-mastered':'ct-progress'}" data-index="${i}" aria-label="${esc(c.name)}, ${c.percent===null?'not assessed':c.percent+' percent'}"><span class="ct-circle">${c.percent===null?'–':(c.teacherLevel||suggestedLevel(c.percent)).toLowerCase()==='mastered'?'✓':Math.round(c.percent)+'%'}</span><span class="ct-node-name">${esc(c.name)}</span></button>`).join('')}</div></div>
-          <div class="v20-ct-legend"><span><i class="is-mastered"></i> Mastered</span><span><i class="is-developing"></i> In progress</span><span><i class="is-unassessed"></i> Not assessed</span></div>
-        </section>
-        <section class="ct-detail v20-ct-detail" id="ctDetail" aria-live="polite"></section>`;
-      function select(i){
-        const c=items[i];if(!c)return;
-        root.querySelectorAll('.ct-node').forEach((node,j)=>{node.classList.toggle('ct-selected',i===j);node.setAttribute('aria-pressed',String(i===j));});
-        const level=c.teacherLevel||suggestedLevel(c.percent);
-        const levelDescription=c.teacherLevel?'Teacher-reviewed proficiency':'Suggested from recorded scores';
-        const details=c.history.map(a=>{
-          const sc=a.score===null||a.score===undefined?null:Number(a.score),max=a.max===null||a.max===undefined?null:Number(a.max);
-          return `<div class="ct-history"><div><strong>${esc(a.title||'Activity')}</strong><small>${a.archived?'Archived · Score preserved':'Assigned activity'}</small></div><b>${sc===null?'Not graded':max>0?`${esc(sc)}/${esc(max)}`:`${esc(sc)} pts · maximum unavailable`}</b></div>`;
-        }).join('');
-        $('ctDetail').innerHTML=`<div class="v20-ct-detail-top"><div><span class="v20-ct-overline">COMPETENCY ${i+1} OF ${items.length}</span><h3>${esc(c.name)}</h3><span class="v20-ct-level">${esc(level)}</span></div><div class="v20-ct-score"><strong>${c.percent===null?'—':Math.round(c.percent)+'%'}</strong><small>Calculated progress</small></div></div>
-          <div class="v20-ct-progress-track" role="progressbar" aria-label="Calculated proficiency" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${c.percent===null?0:Math.round(c.percent)}"><span style="width:${c.percent===null?0:c.percent}%"></span></div>
-          <p class="v20-ct-explainer">${esc(levelDescription)}${c.teacherReason?' · '+esc(c.teacherReason):''}. ${c.assessed} of ${c.total} linked activit${c.total===1?'y':'ies'} assessed. Your teacher’s archived activity scores remain included when recorded.</p>
-          <div class="v20-ct-history-title"><h4>Assessment history</h4><span>${c.history.length} activit${c.history.length===1?'y':'ies'}</span></div>
-          <div class="v20-ct-history">${details||'<p class="v20-ct-no-history">No scored assessment evidence yet.</p>'}</div>`;
-      }
-      root.querySelectorAll('.ct-node').forEach(n=>n.addEventListener('click',()=>{select(Number(n.dataset.index));$('ctDetail')?.classList.add('v22-detail-open');}));
-      root.querySelector('.v20-ct-refresh')?.addEventListener('click',student);
-      select(0);
+      if (root.isConnected) MathsideNotebook.skills(root, items, suggestedLevel);
     }catch(error){
       if(request!==studentRequestSerial)return;
       console.error('[Mathside CT student] Unexpected error:',error);
