@@ -9,10 +9,12 @@ window.MathsideNotebook = (() => {
     calendar:['Calendar','calendar'], account:['Account','user']
   };
   const assets = 'assets/notebook/';
-  const icons = 'house check-square chart-bar calendar user list caret-right caret-left arrow-right sort-ascending check-circle pencil copy sign-out graduation-cap chalkboard-teacher identification-card chat-text arrow-left bell caret-down calendar-dots list-checks magnifying-glass x'.split(' ');
+  const icons = 'house check-square chart-bar calendar user list caret-right caret-left arrow-right sort-ascending check-circle pencil copy sign-out graduation-cap chalkboard-teacher identification-card chat-text arrow-left bell caret-down calendar-dots list-checks magnifying-glass x book-open clipboard-text'.split(' ');
   const icon = name => `<i aria-hidden="true" class="nb-icon" style="--position:${100*icons.indexOf(name)/(icons.length-1)}%"></i>`;
-  const img = name => `<img alt="" class="nb-sticker" src="${assets}${name}.png">`;
-  const sticker = a => img(isPerformanceTask(a) ? 'clipboard' : 'book');
+  function sticker(a) {
+    const performance=isPerformanceTask(a);
+    return `<span class="nb-symbol ${performance?'nb-performance':''}" aria-label="${workTypeLabel(a)}" role="img">${icon(performance?'clipboard-text':'book-open')}</span>`;
+  }
   const empty = s => `<p class="nb-empty">${s}</p>`;
   const stamp = d => d ? new Date(d).getTime() : 0;
   const deadline = a => stamp(a.due_at) || Infinity;
@@ -67,11 +69,11 @@ window.MathsideNotebook = (() => {
   }
   function pendingRow(a){
     return `<button class="nb-row nb-next" ${workAttr(a)}>${sticker(a)}
-      <b>${esc(a.title)}</b><span class="nb-tag">${workTypeLabel(a)}</span>${due(a)}${icon('caret-right')}</button>`;
+      <b>${esc(a.title)}</b><span class="nb-type">${workTypeLabel(a)}</span>${due(a)}${icon('caret-right')}</button>`;
   }
   function recordRow(p,graded=false){
-    const a=p.assignment, date=p.live?.submitted_at || p.history?.submitted_at;
-    return `<button class="nb-row nb-record" ${canView(p)?preview(p):'disabled'}>
+    const a=p.assignment||p.history, date=p.live?.submitted_at || p.history?.submitted_at;
+    return `<button class="nb-row nb-record${graded?' nb-scored':''}" ${canView(p)?preview(p):'disabled'}>
       ${sticker(a)}<b>${esc(a?.title||p.history?.title||'Saved work')}</b>
       <span>${p.archived?'Archived':graded?'':icon('check-circle')+' Submitted'} ${formatStudentDate(date||p.when)}</span>
       ${graded?`<strong class="nb-tag">${score(p)||'Reviewed'}</strong>`:canView(p)?icon('caret-right'):''}</button>`;
@@ -81,39 +83,46 @@ window.MathsideNotebook = (() => {
   }
   function home(assignments,records){
     const now=new Date(), today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+    const deadlines=new Set(assignments.filter(a=>a.due_at&&studentNeedsToSubmit(a)).map(a=>key(new Date(a.due_at))));
     const first=new Date(today); first.setDate(today.getDate()-today.getDay());
     const days=Array.from({length:7},(_,i)=>{
       const d=new Date(first);d.setDate(first.getDate()+i);
-      return `<button class="${i===today.getDay()?'is-today':''}" data-nb-date="${d.getTime()}">${dayName(d)}<b>${d.getDate()}</b></button>`;
+      return `<button aria-label="${formatStudentDate(d)}${deadlines.has(key(d))?', deadline':''}" class="${i===today.getDay()?'is-today':''} ${deadlines.has(key(d))?'has-due':''}" data-nb-date="${d.getTime()}">${dayName(d)}<b>${d.getDate()}</b></button>`;
     }).join('');
     const pending=assignments.filter(studentNeedsToSubmit).sort(byDate);
     const missed=pending.filter(a=>deadline(a)<now.getTime());
     const [next,...rest]=pending.filter(a=>deadline(a)>=now.getTime());
     const note=records.find(p=>p.live?.feedback?.trim());
-    const focus=next?`${sticker(next)}<div><b>${esc(next.title)}</b>
-      <span class="nb-tag">${status(next)}</span> ${due(next)}</div>
-      <button class="nb-primary" ${workAttr(next)}>${openLabel(next)}${isPerformanceTask(next)?'':' activity'} ${icon('arrow-right')}</button>`
-      :`<div><b>${missed.length?'Check your missed work':'You’re all caught up!'}</b></div>
-      <button class="nb-primary" data-nb-tab="${missed.length?'missed':'submitted'}">${missed.length?'View missed':'View submissions'} ${icon('arrow-right')}</button>`;
-    return `<div class="nb-hero"><img class="nb-art" src="${assets}home.png" alt="" fetchpriority="high">
-      <h1>${format(now,{weekday:'long'})}, <span>${format(now,{month:'short',day:'numeric',year:'numeric'})}</span></h1>
-      <div class="nb-focus nb-card">${focus}</div></div>
+    const counts={ongoing:next?rest.length+1:0,submitted:records.length,missed:missed.length};
+    const total=counts.ongoing+counts.submitted+counts.missed;
+    const focus=next?`<h1 title="${esc(next.title)}">${esc(next.title)}</h1>
+      <div class="nb-meta"><span class="nb-tag">${status(next)}</span><span>${workTypeLabel(next)}</span><span>${due(next)}</span></div>
+      <button class="nb-primary" ${workAttr(next)}>${openLabel(next)}${isPerformanceTask(next)?'':' activity'} ${icon('arrow-right')}</button>`:
+      `<h1>${missed.length?'You have missed work':'You’re all caught up!'}</h1>
+      <p>${missed.length?'Check which deadlines have passed.':'No pending tasks right now.'}</p>
+      <button class="nb-primary" data-nb-tab="${missed.length?'missed':records.length?'submitted':'ongoing'}">${missed.length?'Review missed tasks':records.length?'View submissions':'View tasks'} ${icon('arrow-right')}</button>`;
+    return `<header class="nb-hero"><picture><source media="(max-width:760px)" srcset="${assets}home.png"><img class="nb-art" src="${assets}${next||missed.length?'home':'progress'}.png" alt="" fetchpriority="high"></picture>
+      <div class="nb-focus"><div class="nb-dateline">${icon('calendar')}${format(now,{weekday:'long',month:'long',day:'numeric',year:'numeric'})}</div>${focus}</div></header>
       <div class="nb-cols nb-home"><div class="nb-stack">
-      <article class="nb-card">${heading('Up next','ongoing')}
-      ${rest.slice(0,3).map(pendingRow).join('')||empty('No other upcoming tasks.')}
-      ${missed.length?`<button class="nb-link" data-nb-tab="missed">Missed work (${missed.length}) ${icon('arrow-right')}</button>`:''}</article>
-      ${note?`<button class="nb-note nb-card" ${canView(note)?preview(note):'data-nb-go="grades"'}>${img('note')}<span><b>Teacher note</b><em>${esc(note.live.feedback)}</em></span></button>`:''}
-      </div><div class="nb-stack"><article class="nb-card nb-week"><h2>${icon('calendar')} This week</h2><div>${days}</div></article>
-      <article class="nb-card">${heading(icon('check-square')+' Recently submitted','submitted')}
-      ${records.slice(0,2).map(p=>recordRow(p)).join('')||empty('Your submitted work will appear here.')}</article></div></div>`;
+      ${rest.length?`<article class="nb-card">${heading('Up next','ongoing')}${rest.slice(0,3).map(pendingRow).join('')}</article>`:''}
+      <article class="nb-card">${heading('Recently submitted','submitted')}
+      ${records.slice(0,rest.length?3:6).map(p=>recordRow(p)).join('')||empty('Your submissions will appear here.')}</article>
+      </div><div class="nb-stack">
+      <article class="nb-card nb-week"><h2>This week<button class="nb-link" data-nb-go="calendar">Calendar ${icon('arrow-right')}</button></h2><div>${days}</div></article>
+      <article class="nb-card nb-summary"><h2>Task overview</h2>
+      ${total?`<div class="nb-strip" aria-hidden="true">${Object.keys(counts).map(id=>`<span class="${id}" style="flex:${counts[id]}"></span>`).join('')}</div>`:''}
+      ${Object.entries(tabs).map(([id,label])=>`<button data-nb-tab="${id}"><span class="${id}"></span>${label}<b>${counts[id]}</b>${icon('caret-right')}</button>`).join('')}</article>
+      ${note?`<button class="nb-note nb-card" data-nb-go="grades"><strong>${icon('chat-text')} Teacher feedback ${icon('caret-right')}</strong>
+      <span>${esc(note.assignment?.title||'Reviewed work')}</span><em>${esc(note.live.feedback)}</em></button>`:''}
+      </div></div>`;
   }
   function taskRow({a,p}){
     const retry=p?.live?.resubmit_allowed && !p.archived && a.status==='published' && !a.archived_at;
     const action=p?(canView(p)?`<button class="nb-outline" ${preview(p)}>View</button>`:'') :
       `<button class="${started.has(a.id)?'nb-primary':'nb-outline'}" ${workAttr(a)}>${openLabel(a)} ${icon('arrow-right')}</button>`;
     return `<article class="nb-taskrow">${sticker(a)}<b>${esc(a.title)}</b>
-      <span class="nb-tag">${workTypeLabel(a)}</span>${due(a)}
-      <span class="nb-status">${status(a,p)} ${p?score(p):''}</span>
+      <span class="nb-type">${workTypeLabel(a)}</span>${due(a)}
+      <span class="nb-status ${filter}">${status(a,p)} ${p?score(p):''}</span>
       <div class="nb-actions">${action}${retry?`<button class="nb-primary" ${workAttr(a)}>Resubmit</button>`:''}</div></article>`;
   }
   function select(name,label,options,value,symbol=''){
@@ -132,7 +141,7 @@ window.MathsideNotebook = (() => {
       `<button data-nb-filter="${id}" aria-pressed="${filter===id}">${label} <b>${groups[id].length}</b></button>`).join('')}</div>
       <div class="nb-controls">${select('nbType','Filter by type',{all:'All types',written_work:'Activities',performance_task:'Performance tasks'},kind)}
       ${select('nbSort','Sort tasks',{due:'Sort by: Due date',recent:'Sort by: Newest',title:'Sort by: Title'},sort,'sort-ascending')}</div></div>
-      <section class="nb-card nb-tasks" aria-label="Tasks"><div class="nb-taskrow nb-labels"><b>Task name</b><b>Type</b><b>Due date</b><b>Status</b></div>
+      <section class="nb-card nb-tasks" aria-label="Tasks"><div class="nb-taskrow nb-labels"><span></span><b>Task name</b><b>Type</b><b>Due date</b><b>Status</b></div>
       ${rows.map(taskRow).join('')||empty(kind!=='all'?'No matching tasks. Try All types.':filter==='ongoing'?'You have no pending tasks.':filter==='missed'?'No missed work.':'No submissions yet.')}</section>`;
   }
   function calendar(assignments,records){
@@ -201,7 +210,7 @@ window.MathsideNotebook = (() => {
     const records=studentActivityProgress().filter(p=>p.submitted).sort((a,b)=>
       stamp(b.live?.submitted_at||b.history?.submitted_at||b.when)-stamp(a.live?.submitted_at||a.history?.submitted_at||a.when));
     const title=pages[page][0];
-    const header=`<header class="nb-banner"><h1>${title}</h1><img class="nb-art" src="${assets}${title.toLowerCase()}.png" alt=""></header>`;
+    const header=`<header class="nb-banner"><h1>${page==='activities'?'My tasks':title}</h1></header>`;
     if(page==='overview')view.innerHTML=home(assignments,records);
     if(page==='activities')view.innerHTML=header+tasks(assignments,records);
     if(page==='calendar')view.innerHTML=header+calendar(assignments,records);
