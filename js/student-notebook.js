@@ -125,8 +125,7 @@ window.MathsideNotebook = (() => {
       <p>${missed.length?'Check which deadlines have passed.':'No pending tasks right now.'}</p>
       <button class="nb-primary" data-nb-tab="${missed.length?'missed':records.length?'submitted':'ongoing'}">${missed.length?'Review missed tasks':records.length?'View submissions':'View tasks'}</button>`;
     return `<div class="nb-board"><header class="nb-focus">${focus}
-        <span class="exi" aria-hidden="true"></span>
-        <div class="formula" aria-hidden="true"><span>x²</span><span>π</span><span>√</span></div>
+        <span class="nb-campus" aria-hidden="true"></span>
       </header>
       ${overviewStats(counts)}
       <div class="nb-stack nb-work">
