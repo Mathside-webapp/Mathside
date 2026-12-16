@@ -2893,7 +2893,8 @@ function openAssignmentModal(assignmentId = null) {
   if (assignment) {
     const form = $('#assignmentForm');
     form.elements.title.value = assignment.title || '';
-    form.elements.instructions.value = assignment.instructions || '';
+    form.elements.instructions.value = window.MathsideToolbox?.cleanInstructions(assignment.instructions) ?? (assignment.instructions || '');
+    window.MathsideToolbox?.prepareEditor('assignmentForm', assignment);
     const isScheduled = assignment.status === 'draft' && assignment.publish_at && new Date(assignment.publish_at).getTime() > Date.now();
     form.elements.publish_mode.value = isScheduled ? 'schedule' : 'now';
     form.elements.publish_at.value = isScheduled ? formatDateTimeLocalInput(assignment.publish_at) : '';
@@ -3029,7 +3030,8 @@ async function updateExistingAssignment(assignment, form, questions, dueAt, remi
       status: publishStatus,
       publish_at: publishAt,
       allow_resubmission: form.get('allow_resubmission') === 'on',
-      shuffle_questions: form.get('shuffle_questions') === 'on'
+      shuffle_questions: form.get('shuffle_questions') === 'on',
+      ...window.MathsideToolbox?.fields(form)
     }).eq('id', assignment.id);
     if (updateRes.error) throw updateRes.error;
 
@@ -3091,6 +3093,7 @@ async function createWrittenWorkForAddedClass(source, sectionId, questions) {
     publish_at: source.publish_at,
     allow_resubmission: Boolean(source.allow_resubmission),
     shuffle_questions: Boolean(source.shuffle_questions),
+    ...window.MathsideToolbox?.copyFields(source),
     work_type: source.work_type || 'written_work'
   }).select().single();
   if (insert.error) throw insert.error;
@@ -3261,7 +3264,8 @@ $('#assignmentForm').addEventListener('submit', async event => {
             status: publishStatus,
             publish_at: publishAt,
             allow_resubmission: form.get('allow_resubmission') === 'on',
-            shuffle_questions: form.get('shuffle_questions') === 'on'
+            shuffle_questions: form.get('shuffle_questions') === 'on',
+      ...window.MathsideToolbox?.fields(form)
           }).select().single();
           if (error) throw error;
           const assignment = data;
@@ -3344,6 +3348,7 @@ function assignmentDisplaySignature(assignment) {
     status: assignment.status || 'published',
     publishAt: assignment.publish_at || null,
     shuffleQuestions: Boolean(assignment.shuffle_questions),
+    ...window.MathsideToolbox?.copyFields(assignment),
     questions: assignmentQuestionSignature(assignment.id)
   });
 }
@@ -3771,7 +3776,8 @@ document.addEventListener('click', event => {
   if (!assignment) return;
   activeStudentAssignment = assignment;
   $('#answerAssignmentTitle').textContent = assignment.title;
-  $('#answerInstructions').textContent = assignment.instructions || '';
+  $('#answerInstructions').textContent = window.MathsideToolbox?.cleanInstructions(assignment.instructions) ?? (assignment.instructions || '');
+  window.MathsideToolbox?.setAssessment('answerModal', assignment);
   if (assignment.image_url) {
     const taskImage = $('#studentAssignmentImage');
     taskImage.dataset.assignmentStoragePath = assignment.image_path || '';
