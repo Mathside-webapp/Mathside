@@ -1079,5 +1079,80 @@
 <script src="js/v15-performance-tasks.js?v=27-toolbox-db"></script>
 <script src="js/friendly-editors.js?v=1"></script>
 <script src="js/orange-exact-forms.js?v=3"></script>
+
+<!-- Exi support launcher: reuses the original student banner artwork. -->
+<style id="msExiStyles">
+#msExiLauncher{position:fixed!important;left:max(14px,env(safe-area-inset-left))!important;bottom:calc(16px + env(safe-area-inset-bottom))!important;z-index:1500!important;width:58px!important;height:58px!important;min-width:58px;min-height:58px;margin:0!important;padding:0!important;border:3px solid #fff!important;border-radius:50%!important;background:#ff8c27 url('assets/portal/exi-home.webp') 86% center / auto 100% no-repeat!important;box-shadow:0 5px 17px #8c400b59!important;cursor:pointer;animation:msExiFloat 4s ease-in-out infinite;transition:scale .2s;display:block}
+#msExiLauncher[hidden]{display:none!important}
+#msExiLauncher.ms-exi-student{bottom:calc(20px + env(safe-area-inset-bottom))!important}
+#msExiLauncher:hover{scale:1.06}#msExiLauncher:active{scale:.94}
+#msExiLauncher:focus-visible,#msExiChat button:focus-visible{outline:3px solid #175c76;outline-offset:3px}
+@keyframes msExiFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+#msExiChat{position:fixed!important;inset:auto auto max(18px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))!important;margin:0!important;padding:0!important;width:min(380px,calc(100vw - 28px))!important;max-width:calc(100vw - 28px)!important;max-height:min(660px,calc(100dvh - 32px))!important;border:1px solid #ffd4b4!important;border-radius:22px!important;background:#fffaf5!important;color:#38251b!important;box-shadow:0 14px 50px #4e260b55!important;overflow:hidden!important;box-sizing:border-box;font:14px/1.45 system-ui,sans-serif}
+#msExiChat:not([open]){display:none!important}
+#msExiChat[open]{display:flex!important;flex-direction:column}
+#msExiChat::backdrop{background:#24140755}
+#msExiChat .ms-exi-head{display:flex;align-items:center;gap:10px;padding:13px;background:linear-gradient(130deg,#f88b29,#c94f09);color:#fff;flex:none}
+#msExiChat .ms-exi-avatar{width:42px;height:42px;border-radius:50%;border:2px solid white;background:#ff8c27 url('assets/portal/exi-home.webp') 86% center / auto 100% no-repeat;flex:none}
+#msExiChat .ms-exi-title{flex:1;min-width:0}
+#msExiChat .ms-exi-title strong{display:block;font-size:17px}
+#msExiChat .ms-exi-title small{font-size:12px}
+#msExiChat button{font:inherit;cursor:pointer}
+#msExiChat .ms-exi-icon{display:grid;place-items:center;width:40px;height:40px;min-width:40px;border:0;border-radius:12px;background:#ffffff24;color:white;padding:0;font-size:22px}
+#msExiChat .ms-exi-scroll{padding:14px;overflow-y:auto;overscroll-behavior:contain;min-height:0}
+#msExiChat .ms-exi-bubble{background:white;border:1px solid #f1d9c5;border-radius:0 14px 14px 14px;padding:12px;margin:0 0 10px;white-space:pre-wrap;overflow-wrap:anywhere}
+#msExiChat .ms-exi-user{background:#ffe1c2;border:0;border-radius:14px 0 14px 14px;margin-left:24px}
+#msExiChat .ms-exi-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+#msExiChat .ms-exi-options button{background:#fff;border:1px solid #edc6a6;color:#7e3d10;border-radius:12px;min-height:48px;padding:8px;text-align:left;font-weight:650}
+#msExiChat .ms-exi-options button:hover{background:#ffead5}
+#msExiChat .ms-exi-foot{padding:9px 14px;border-top:1px solid #f1d9c5;background:#fff;color:#795b45;font-size:11px;flex:none}
+@media(max-width:760px){#msExiLauncher.ms-exi-student{bottom:calc(92px + env(safe-area-inset-bottom))!important}#msExiLauncher{width:54px!important;height:54px!important;min-width:54px;min-height:54px}#msExiChat{max-height:calc(100dvh - 32px - env(safe-area-inset-bottom))!important}}
+@media(prefers-reduced-motion:reduce){#msExiLauncher{animation:none;transition:none}}
+</style>
+<button id="msExiLauncher" type="button" aria-label="Ask Exi — Mathside help" aria-haspopup="dialog" aria-expanded="false" title="Ask Exi" hidden></button>
+<dialog id="msExiChat" aria-labelledby="msExiHeading">
+  <div class="ms-exi-head"><div class="ms-exi-avatar" aria-hidden="true"></div><div class="ms-exi-title"><strong id="msExiHeading">Exi AI</strong><small>Your Mathside assistant</small></div><button class="ms-exi-icon" id="msExiReset" type="button" aria-label="Restart help" title="Restart">↻</button><button class="ms-exi-icon" id="msExiClose" type="button" aria-label="Close Exi" title="Close">×</button></div>
+  <div class="ms-exi-scroll" id="msExiScroll"><div id="msExiMessages" role="log" aria-live="polite"></div><div class="ms-exi-options" id="msExiOptions"></div></div>
+  <div class="ms-exi-foot">Quick help · Account recovery and live AI are not yet available.</div>
+</dialog>
+<script id="msExiLauncherScript">
+(()=>{
+  const launcher=document.getElementById('msExiLauncher'),chat=document.getElementById('msExiChat'),messages=document.getElementById('msExiMessages'),options=document.getElementById('msExiOptions'),scroll=document.getElementById('msExiScroll');
+  const publicSite=document.getElementById('publicSite'),student=document.getElementById('studentApp'),teacher=document.getElementById('teacherApp'),auth=document.getElementById('authDialog');
+  const help=[
+    ['Find my account','If you cannot remember your account, contact your Mathside teacher for secure account assistance. Do not share your LRN or password in this chat.'],
+    ['What is Mathside?','Mathside helps teachers organize Mathematics assessments and lets students complete activities and performance tasks, submit solutions, and review their progress.'],
+    ['How to submit an activity?','Open your task, answer each question, attach the required solution, and submit. Check that the submission was recorded successfully.'],
+    ['How to use the math tools?','Open the math keyboard when entering a mathematical answer. Use the calculator icon to open the available calculation tools.'],
+    ['I need assistance','If Mathside is not loading, check your connection and try again. For account or submission issues, contact your teacher.']
+  ];
+  function add(text,user=false){const b=document.createElement('div');b.className='ms-exi-bubble'+(user?' ms-exi-user':'');b.textContent=text;messages.append(b);requestAnimationFrame(()=>{scroll.scrollTop=scroll.scrollHeight})}
+  function reset(){messages.replaceChildren();add('Hello! I’m Exi. I can help you use Mathside. What do you need help with?');scroll.scrollTop=0}
+  for(const [label,answer] of help){const b=document.createElement('button');b.type='button';b.textContent=label;b.addEventListener('click',()=>{add(label,true);add(answer)});options.append(b)}
+  reset();
+  const visible=e=>!!e&&!e.hidden&&getComputedStyle(e).display!=='none';
+  let pending=false;
+  function sync(){
+    pending=false;
+    const isStudent=visible(student),isTeacher=visible(teacher),isAuth=!!auth?.open;
+    const blocking=[...document.querySelectorAll('dialog[open]')].some(d=>d!==auth&&d!==chat);
+    const allowed=!isTeacher&&(isStudent||visible(publicSite)||isAuth)&&!blocking;
+    launcher.classList.toggle('ms-exi-student',isStudent&&!isAuth);
+    const parent=isAuth?auth:document.body;
+    if(launcher.parentNode!==parent)parent.append(launcher);
+    launcher.hidden=!allowed;
+    if(!allowed&&chat.open)chat.close();
+  }
+  function schedule(){if(!pending){pending=true;requestAnimationFrame(sync)}}
+  launcher.addEventListener('click',()=>{if(!chat.open){chat.showModal();launcher.setAttribute('aria-expanded','true')}});
+  document.getElementById('msExiClose').addEventListener('click',()=>chat.close());
+  document.getElementById('msExiReset').addEventListener('click',reset);
+  chat.addEventListener('cancel',e=>e.preventDefault());
+  chat.addEventListener('close',()=>{launcher.setAttribute('aria-expanded','false');if(!launcher.hidden)launcher.focus({preventScroll:true});schedule()});
+  new MutationObserver(schedule).observe(document.body,{subtree:true,attributes:true,attributeFilter:['hidden','open','style','class']});
+  sync();
+})();
+</script>
+
 </body>
 </html>
