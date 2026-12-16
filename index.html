@@ -1140,7 +1140,7 @@
     launcher.classList.toggle('ms-exi-student',isStudent&&!isAuth);
     const parent=isAuth?auth:document.body;
     if(launcher.parentNode!==parent)parent.append(launcher);
-    launcher.hidden=!allowed;
+    if(launcher.hidden===allowed)launcher.hidden=!allowed;
     if(!allowed&&chat.open)chat.close();
   }
   function schedule(){if(!pending){pending=true;requestAnimationFrame(sync)}}
