@@ -1,6 +1,11 @@
 /* Student portal. Keep the sign-in page, dialogs and teacher workspace independent. */
 @font-face{font-family:PortalInter;src:url(../assets/portal/inter.woff2) format('woff2');font-style:normal;font-weight:100 900;font-display:swap}
+@font-face{font-family:PortalFredoka;src:url(../assets/portal/fredoka.woff2) format('woff2');font-style:normal;font-weight:300 700;font-display:swap}
+@font-face{font-family:PortalJakarta;src:url(../assets/portal/plus-jakarta-sans.woff2) format('woff2');font-style:normal;font-weight:200 800;font-display:swap}
 #studentApp.nb {
+  --heading-font:PortalFredoka,PortalInter,system-ui,sans-serif;
+  --label-font:PortalJakarta,PortalInter,system-ui,sans-serif;
+  --detail-font:PortalInter,system-ui,sans-serif;
   --ink:#34231d;--muted:#6a5b54;--line:#eddfd3;--orange:#ff7715;--link:#ad4006;
   --lift:0 2px 3px #763a1510,0 7px 18px -5px #6b36152b,inset 0 1px 0 #fff9;
   --press:0 2px 3px #86390714,inset 0 1px 1px #fff7;
@@ -9,7 +14,7 @@
   min-height:100vh;min-height:100dvh;margin:0;padding:0 0 42px;color:var(--ink);
   background:var(--dots),radial-gradient(ellipse at 94% 2%,#ffe1c2,transparent 45%),
     radial-gradient(ellipse at 10% 94%,#ffe6c8,transparent 46%),#fff8ee;
-  font:450 14px/1.5 PortalInter,system-ui,sans-serif;letter-spacing:-.012em;isolation:isolate;
+  font:500 14px/1.5 var(--detail-font);letter-spacing:-.012em;isolation:isolate;
 }
 .nb [hidden]{display:none!important}
 .nb :is(button,select){font:inherit;color:inherit;letter-spacing:inherit;cursor:pointer;text-align:inherit;border:0;background:transparent;padding:0;margin:0;min-width:0;box-shadow:none;border-radius:7px;min-height:0;width:auto;text-transform:none}
@@ -19,7 +24,7 @@
 .nb :is(h1,h2,h3,b,strong,p,dl,dd,dt,summary,small,em){font:inherit;margin:0;color:inherit;letter-spacing:inherit;overflow-wrap:anywhere}
 .nb :is(b,strong,summary){font-weight:600}
 .nb h1{font-size:24px;font-weight:690;line-height:1.28;letter-spacing:-.036em}
-.nb h2{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:700;line-height:1.35;letter-spacing:-.025em;min-height:32px}
+.nb h2{display:flex;align-items:center;gap:8px;font:600 clamp(20px,1.6vw,22px)/1.25 var(--heading-font);letter-spacing:normal;min-height:32px}
 .nb small,.nb .nb-empty{color:var(--muted);font-size:13px;display:block}
 .nb .nb-empty{padding:18px 0 9px}
 .nb .nb-icon{display:inline-block;flex:none;width:1.25em;height:1.25em;vertical-align:middle;background-color:currentColor;pointer-events:none;-webkit-mask:url(../assets/portal/ui.png) var(--position) center/2700% 100% no-repeat;mask:url(../assets/portal/ui.png) var(--position) center/2700% 100% no-repeat}
@@ -55,7 +60,7 @@
 .nb .nb-week .is-today b{background:linear-gradient(#dd560d,#b53b05);color:#fff;box-shadow:0 3px 7px #d4501340}
 .nb .has-due::after{content:'';width:5px;height:5px;background:var(--orange);border-radius:100%;position:absolute;bottom:2px;left:calc(50% - 2.5px)}
 .nb .nb-card.nb-note{width:100%;text-align:left}
-.nb .nb-note strong{display:flex;gap:8px;align-items:center;font-size:15px}
+.nb .nb-note strong{display:flex;gap:8px;align-items:center;font:600 18px/1.25 var(--heading-font)}
 .nb .nb-note strong i:first-child,.nb .nb-progress h2 i{color:#cd570e}
 .nb .nb-note strong i:last-child{margin-left:auto}
 .nb .nb-note span,.nb .nb-note em{display:block;margin-top:9px;font-size:13px;overflow-wrap:anywhere}
@@ -159,7 +164,7 @@
 }
 @media(max-width:560px){
  #studentApp.nb{--space:12px;--side:14px}
- .nb h2{font-size:15px}
+ .nb h2{font-size:18px}
  .nb .nb-row{column-gap:9px;font-size:13px}
  .nb .nb-record{grid-template-columns:34px minmax(0,1fr) auto;row-gap:1px}
  .nb .nb-record>.nb-symbol{grid-row:1/3}
@@ -227,7 +232,7 @@
 .nb .nb-kicker{font-weight:690;color:#622c0f;display:flex;gap:7px;align-items:center;font-size:13px;margin-bottom:10px}
 .nb .nb-kicker span:not(.nb-symbol){display:flex;align-items:center;gap:6px;color:#7a3b14;border:1px solid #edc59f;background:#fff8ef;border-radius:30px;font-size:11px;font-weight:590;padding:2px 9px;margin-left:5px}
 .nb .nb-kicker span:not(.nb-symbol):before,.nb .nb-counts span:before{content:'';width:7px;height:7px;flex:none;background:var(--dot,var(--orange));border-radius:50%}
-.nb .nb-focus h2{min-height:0;line-height:1.28;letter-spacing:-.036em;font-size:clamp(22px,2vw,28px);font-weight:740;color:#382115}
+.nb .nb-focus h2{min-height:0;line-height:1.28;font-size:clamp(22px,2vw,26px);color:#382115}
 .nb .nb-meta,.nb .nb-focus p{font-size:13px;margin:5px 0 18px;gap:9px;flex-wrap:wrap;color:#542d18}
 .nb .nb-meta .nb-date{color:inherit}
 .nb .nb-meta i{display:none}
@@ -254,7 +259,7 @@
 .nb .nb-upcoming b{font-size:15px;letter-spacing:-.025em;font-weight:660;line-height:1.4}
 .nb .nb-when{margin-top:auto;justify-content:space-between}
 .nb .nb-when .nb-date{font-size:12px;gap:5px}
-.nb .nb-week h3{font-size:13px;font-weight:650;margin:14px 0 3px;padding-top:13px;border-top:1px solid var(--line)}
+.nb .nb-week h3{font-size:17px;margin:14px 0 3px;padding-top:13px;border-top:1px solid var(--line)}
 .nb .nb-reminder{width:100%;justify-content:start;font-size:13px;gap:12px;padding:7px 0;text-align:left;line-height:1.4}
 .nb .nb-reminder small{margin-top:3px;font-size:11px;font-weight:480}
 .nb .nb-note.nb-card{background:linear-gradient(115deg,#fff8dd,#ffe3a0);border-color:#efcb83}
@@ -388,7 +393,7 @@
  #studentApp.nb{--gutter:3%;--space:12px;--side:14px}
  .nb .nb-focus{padding:16px}
  .nb .nb-kicker{margin-bottom:7px}
- .nb .nb-focus h2{font-size:20px}
+ .nb .nb-focus h2{font-size:21px}
  .nb .nb-meta,.nb .nb-meta .nb-date,.nb .nb-focus p{font-size:12px;gap:6px}
  .nb .nb-meta,.nb .nb-focus p{margin:5px 0 14px}
  .nb .nb-up>div{grid-template-columns:minmax(0,1fr);gap:9px}
@@ -511,7 +516,7 @@
 .nb .nb-agenda{min-height:71px}
 .nb .nb-identity{background:radial-gradient(ellipse 100% 60% at 26% -20%,#ffd275 0 79%,transparent 80%),linear-gradient(170deg,#ffa536 0 31%,transparent 31.5%),linear-gradient(white,white);justify-content:center}
 .nb #studentAccountInitials{width:83px;height:83px;background:#fff0d8;color:#7c390f;font-size:24px;border:4px solid white}
-.nb .nb-identity h2{font-size:19px;font-weight:700;min-height:24px}
+.nb .nb-identity h2{font-size:20px;min-height:24px}
 .nb #studentSignout{border-color:#ebcebc;color:#8a3210}
 .nb .nb-profile dt i{color:#ae4c16;font-size:15px}
 .nb .nb-profile dl{margin-bottom:0}
@@ -578,4 +583,25 @@
  .nb .nb-upcoming{grid-template-columns:29px auto minmax(0,1fr)}
  .nb .nb-reminder{gap:7px}
  .nb .nb-reminder time{white-space:normal;text-align:right;max-width:62px}
+}
+
+
+/* Student controls and work titles use the same label face across all five panels. */
+#studentApp.nb h3{font-family:var(--heading-font);font-weight:600;letter-spacing:normal}
+#studentApp.nb :is(#nbNav button,.nb-user strong,.nb-kicker,.nb-counts span,
+ .nb-link,.nb-primary,.nb-outline,.nb-tabs button,.nb-select select,
+ .nb-labels b,.nb-taskrow>b,.nb-row>b,.nb-upcoming b,.nb-reminder strong,
+ .nb-note span,summary,summary b,.nb-profile dt){
+  font-family:var(--label-font);font-weight:600;letter-spacing:normal
+}
+#studentApp.nb :is(article.nb-taskrow>b,.nb-row>b,.nb-upcoming b){
+  font-size:clamp(14px,1.2vw,16px);line-height:1.4
+}
+#studentApp.nb :is(.nb-meta,.nb-date,.nb-type,.nb-status,.nb-tag,
+ .nb-kicker span:not(.nb-symbol),small,time){
+  font-family:var(--detail-font);font-weight:500
+}
+.nb h2 .nb-link{flex-shrink:0}
+@media(min-width:1161px){
+ .nb .nb-taskrow>.nb-type,.nb .nb-upcoming .nb-date,.nb .nb-reminder time{font-size:13px}
 }
