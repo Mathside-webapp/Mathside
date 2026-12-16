@@ -83,8 +83,6 @@
 #mathKeyboardModal #mathKeyboardToolboxBtn:active{transform:scale(.93)}
 #mathKeyboardModal #mathKeyboardToolboxBtn:focus-visible{outline:2px solid #b34f13;outline-offset:3px}
 #mathKeyboardToolboxBtn svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8}
-#mathKeyboardModal .ms-tool-lock-note{flex-basis:100%;padding:10px 12px;margin:0;border:1px solid #e9c9a9;background:#fff2e1;color:#844313;border-radius:10px;font:600 12px/1.4 system-ui}
-#mathKeyboardModal .ms-tool-lock-note[hidden]{display:none}
 #answerQuestions .ms-answer-tools{display:flex;gap:8px;align-items:stretch;margin-top:7px}
 #answerQuestions .ms-answer-tools button{margin:0!important;min-height:44px!important;flex:1;min-width:0;padding:8px 4px;font-size:12px;white-space:normal}
 #answerQuestions .ms-answer-tools [data-scientific]{background:#bd4d0c;color:white;border-color:#ad450a}
@@ -458,7 +456,7 @@
     </div>
   </header>
   <main id="studentMain" tabindex="-1">
-    <section class="ms-tool-dashboard" aria-label="Math Toolbox"><div><strong>Scientific Calculator</strong><small>Also includes graphing and unit conversion</small></div><a class="ms-tool-main-link" href="math-toolbox-demo.html?v=2.5-student-calculator" data-ms-practice aria-label="Open scientific calculator"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8M8 11h2m4 0h2m-8 4h2m4 0h2m-8 4h2m4 0h2"/></svg> Calculator</a></section>
+    <section class="ms-tool-dashboard" aria-label="Math Toolbox"><div><strong>Scientific Calculator</strong><small>Available in every activity and performance task</small></div><a class="ms-tool-main-link" href="calculator.html?v=2.6-always-on" data-ms-practice aria-label="Open scientific calculator"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8M8 11h2m4 0h2m-8 4h2m4 0h2m-8 4h2m4 0h2"/></svg> Calculator</a></section>
     <div id="nbView"></div>
     <section id="nbAccount" hidden>
       <div class="nb-cols nb-profile">
@@ -1060,7 +1058,7 @@
 <script src="js/network-button-states.js?v=1.0"></script>
 <script src="js/mathside-auth-storage.js?v=1.0"></script>
 <script src="js/mathside-push.js?v=1.1-no-auto-permission"></script>
-<script src="js/math-toolbox.js?v=2.5-student-calculator"></script>
+<script src="js/math-toolbox.js?v=2.6-always-on"></script>
 <script src="js/student-notebook.js?v=55-exi"></script>
 <script src="js/app.js?v=29-toolbox-db"></script>
 <dialog id="ctCreateOverlay" class="ct-create-overlay" aria-labelledby="ctCreateTitle"><section class="ct-create-modal"><button id="ctCreateClose" type="button" class="ct-create-x" aria-label="Close">&times;</button><div class="ct-create-icon">+</div><h2 id="ctCreateTitle">Create New Competency</h2><p>Enter the name of the learning competency.</p><form id="ctCreateForm"><label for="ctCreateName">Competency name</label><input id="ctCreateName" maxlength="180" autocomplete="off" placeholder="e.g., Simplifying Radical Expressions" required><div id="ctCreateError" class="ct-create-error" role="alert" hidden></div><div class="ct-create-actions"><button id="ctCreateCancel" type="button" class="ct-create-cancel">Cancel</button><button id="ctCreateSubmit" type="submit" class="ct-create-submit">Add Competency</button></div></form></section></dialog>

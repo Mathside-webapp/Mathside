@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ff6b00">
+<title>Scientific Calculator · Mathside</title>
+<link rel="icon" href="assets/mathside-icon.svg?v=12.3">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff6ed;color:#35251e;font:16px system-ui}
+main{width:min(100% - 24px,440px);margin:clamp(14px,5vh,64px) auto}
+a{display:inline-flex;gap:8px;align-items:center;color:#843805;font-size:14px;font-weight:700;text-decoration:none}
+a:hover{text-decoration:underline}
+h1{font-size:clamp(24px,6vw,30px);letter-spacing:-.04em;margin:12px 0 16px}
+#scientificCalculator .ms-tb{position:static;width:100%;max-height:none;background:#fff;box-shadow:0 10px 32px #6c3c1412}
+#scientificCalculator .ms-tb-head,#scientificCalculator .ms-tb-tabs{display:none}
+#scientificCalculator .ms-tb-row{margin-top:0}
+#scientificCalculator button{min-height:44px;font-size:15px;font-weight:600;padding:6px 2px}
+#scientificCalculator button:hover{border-color:#c75b16}
+#scientificCalculator input{font-size:17px;margin-top:5px}
+#scientificCalculator output{font-size:26px;min-height:56px}
+</style>
+</head>
+<body>
+<main>
+<a href="./?v=2.6-always-on">← Back to Mathside</a>
+<h1>Scientific Calculator</h1>
+<div id="scientificCalculator" aria-label="Scientific calculator"><p>Loading calculator…</p></div>
+</main>
+<script src="js/math-toolbox.js?v=2.6-always-on"></script>
+</body>
+</html>
