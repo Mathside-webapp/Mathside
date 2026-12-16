@@ -62,8 +62,41 @@
 #studentApp a.ms-tool-main-link svg{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8}
 @media(max-width:600px){#studentApp .ms-tool-dashboard{padding:10px;gap:8px;margin:10px 0 14px}#studentApp a.ms-tool-main-link{padding:9px 11px}#studentApp .ms-tool-dashboard small{font-size:11px}}
 </style>
-<style id="mathside-keyboard-toolbox-style">#mathKeyboardModal .ms-keyboard-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}#mathKeyboardModal .ms-keyboard-header .eyebrow{margin:0}#mathKeyboardModal .ms-keyboard-actions{display:flex;align-items:center;gap:8px;margin-left:auto}#mathKeyboardModal .ms-keyboard-actions .modal-close{position:static;flex:none;width:38px;height:38px;min-height:38px;display:grid;place-items:center;padding:0;margin:0;border-radius:50%;font-size:25px}#mathKeyboardModal #mathKeyboardToolboxBtn{display:grid;place-items:center;flex:none;width:42px;height:42px;min-height:42px;padding:0;background:#fff1e7;color:#b34f13;border:1px solid #ebc9ad;border-radius:50%;cursor:pointer;transition:background .2s,color .2s,transform .25s cubic-bezier(.2,1.5,.5,1)}#mathKeyboardModal #mathKeyboardToolboxBtn[aria-expanded=true]{background:#bd5518;color:#fff;border-color:#bd5518;transform:scale(1.04)}#mathKeyboardModal #mathKeyboardToolboxBtn:active:not(:disabled){transform:scale(.91)}#mathKeyboardModal #mathKeyboardToolboxBtn:focus-visible{outline:2px solid #b34f13;outline-offset:3px}#mathKeyboardModal #mathKeyboardToolboxBtn[hidden]{display:none!important}#mathKeyboardModal #mathKeyboardToolboxBtn:disabled{background:#f0e5db;border-color:#e3d5c9;color:#79695e;cursor:not-allowed} #mathKeyboardToolboxBtn svg{height:22px;width:22px;fill:none;stroke:currentColor;stroke-width:1.8;flex:none}@media(max-width:440px){#mathKeyboardModal .ms-keyboard-header{gap:6px}#mathKeyboardModal .ms-keyboard-header .eyebrow{font-size:10px}#mathKeyboardModal #mathKeyboardToolboxBtn{width:42px;height:42px;padding:0}}</style>
-<style>#mathKeyboardModal #mathKeyboardToolboxBtn{display:grid!important;visibility:visible!important;opacity:1!important;flex:0 0 42px!important;width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;background:#fff1e7!important;color:#b34f13!important;border:1px solid #ebc9ad!important;padding:0!important;margin:0!important;border-radius:50%!important;place-items:center!important;position:relative!important;z-index:2!important}#mathKeyboardModal #mathKeyboardToolboxBtn[aria-expanded=true]{background:#bd5518!important;color:#fff!important;border-color:#bd5518!important}#mathKeyboardModal #mathKeyboardToolboxBtn svg{display:block!important;width:22px!important;height:22px!important;stroke:currentColor!important;fill:none!important}#mathKeyboardModal .ms-keyboard-actions{flex-shrink:0!important}#mathKeyboardModal .ms-keyboard-header{min-height:42px}#mathKeyboardModal .ms-tool-lock-note{padding:10px 12px;margin:6px 0 10px;border:1px solid #e9c9a9;background:#fff2e1;color:#844313;border-radius:10px;font:600 12px/1.4 system-ui}#mathKeyboardModal .ms-tool-lock-note[hidden]{display:none!important}</style>
+<style id="mathside-keyboard-toolbox-style">
+/* Keep both controls within reach while the keypad scrolls. */
+#mathKeyboardModal .math-keyboard-box{padding-top:0;scroll-padding-top:72px}
+#mathKeyboardModal .ms-keyboard-header{
+  position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;
+  gap:8px;flex-wrap:wrap;padding:12px 0 8px;background:inherit;
+}
+#mathKeyboardModal .ms-keyboard-header .eyebrow{margin:0}
+#mathKeyboardModal .ms-keyboard-actions{display:flex;align-items:center;gap:8px;margin-left:auto;flex:none}
+#mathKeyboardModal .ms-keyboard-actions button{
+  display:grid;place-items:center;position:static;width:44px;height:44px;padding:0;margin:0;
+  border-radius:50%;cursor:pointer;font-size:25px;
+}
+#mathKeyboardModal #mathKeyboardToolboxBtn{
+  background:#c34f0b;color:#fff;border:1px solid #b3480a;box-shadow:0 3px 8px #ae4a172b;
+  transition:background .2s,transform .2s;
+}
+#mathKeyboardModal #mathKeyboardToolboxBtn[aria-expanded=true]{background:#803308;transform:scale(1.04)}
+#mathKeyboardModal #mathKeyboardToolboxBtn:active{transform:scale(.93)}
+#mathKeyboardModal #mathKeyboardToolboxBtn:focus-visible{outline:2px solid #b34f13;outline-offset:3px}
+#mathKeyboardToolboxBtn svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8}
+#mathKeyboardModal .ms-tool-lock-note{flex-basis:100%;padding:10px 12px;margin:0;border:1px solid #e9c9a9;background:#fff2e1;color:#844313;border-radius:10px;font:600 12px/1.4 system-ui}
+#mathKeyboardModal .ms-tool-lock-note[hidden]{display:none}
+#answerQuestions .ms-answer-tools{display:flex;gap:8px;align-items:stretch;margin-top:7px}
+#answerQuestions .ms-answer-tools button{margin:0!important;min-height:44px!important;flex:1;min-width:0;padding:8px 4px;font-size:12px;white-space:normal}
+#answerQuestions .ms-answer-tools [data-scientific]{background:#bd4d0c;color:white;border-color:#ad450a}
+@media(max-width:440px){
+  #mathKeyboardModal .ms-keyboard-header .eyebrow{font-size:10px;letter-spacing:.06em}
+  #studentApp .ms-tool-dashboard strong{font-size:14px}
+}
+@media(max-width:360px){
+  #mathKeyboardModal .ms-keyboard-header .eyebrow{display:none}
+  #answerQuestions .ms-answer-tools button{font-size:11px}
+}
+</style>
 </head>
 <body>
 <dialog class="app-loading" hidden="" id="appLoading" aria-labelledby="loadingTitle" aria-describedby="loadingMessage">
@@ -425,7 +458,7 @@
     </div>
   </header>
   <main id="studentMain" tabindex="-1">
-    <section class="ms-tool-dashboard" aria-label="Math Toolbox"><div><strong>Math Toolbox</strong><small>Scientific calculator · Graphing · Unit converter</small></div><a class="ms-tool-main-link" href="math-toolbox-demo.html" data-ms-practice aria-label="Open Math Toolbox"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8M8 11h2m4 0h2m-8 4h2m4 0h2m-8 4h2m4 0h2"/></svg> Open tools</a></section>
+    <section class="ms-tool-dashboard" aria-label="Math Toolbox"><div><strong>Scientific Calculator</strong><small>Also includes graphing and unit conversion</small></div><a class="ms-tool-main-link" href="math-toolbox-demo.html?v=2.5-student-calculator" data-ms-practice aria-label="Open scientific calculator"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8M8 11h2m4 0h2m-8 4h2m4 0h2m-8 4h2m4 0h2"/></svg> Calculator</a></section>
     <div id="nbView"></div>
     <section id="nbAccount" hidden>
       <div class="nb-cols nb-profile">
@@ -1027,6 +1060,7 @@
 <script src="js/network-button-states.js?v=1.0"></script>
 <script src="js/mathside-auth-storage.js?v=1.0"></script>
 <script src="js/mathside-push.js?v=1.1-no-auto-permission"></script>
+<script src="js/math-toolbox.js?v=2.5-student-calculator"></script>
 <script src="js/student-notebook.js?v=55-exi"></script>
 <script src="js/app.js?v=29-toolbox-db"></script>
 <dialog id="ctCreateOverlay" class="ct-create-overlay" aria-labelledby="ctCreateTitle"><section class="ct-create-modal"><button id="ctCreateClose" type="button" class="ct-create-x" aria-label="Close">&times;</button><div class="ct-create-icon">+</div><h2 id="ctCreateTitle">Create New Competency</h2><p>Enter the name of the learning competency.</p><form id="ctCreateForm"><label for="ctCreateName">Competency name</label><input id="ctCreateName" maxlength="180" autocomplete="off" placeholder="e.g., Simplifying Radical Expressions" required><div id="ctCreateError" class="ct-create-error" role="alert" hidden></div><div class="ct-create-actions"><button id="ctCreateCancel" type="button" class="ct-create-cancel">Cancel</button><button id="ctCreateSubmit" type="submit" class="ct-create-submit">Add Competency</button></div></form></section></dialog>
@@ -1047,6 +1081,5 @@
 <script src="js/v15-performance-tasks.js?v=27-toolbox-db"></script>
 <script src="js/friendly-editors.js?v=1"></script>
 <script src="js/orange-exact-forms.js?v=3"></script>
-<script src="js/math-toolbox.js?v=2.4-visible-icon"></script>
 </body>
 </html>
