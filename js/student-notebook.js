@@ -8,12 +8,6 @@ window.MathsideNotebook = (() => {
     overview:['Home','house'], activities:['Task','check-square'], grades:['Progress','chart-bar'],
     calendar:['Calendar','calendar'], account:['Account','user']
   };
-  const descriptions = {
-    activities:'Activities and performance tasks',
-    grades:'Your scores, skills and teacher feedback',
-    calendar:'Check deadlines for the month.',
-    account:'Your profile and class details'
-  };
   const search = get('nbSearch');
   const icons = 'house check-square chart-bar calendar user list caret-right caret-left arrow-right sort-ascending check-circle pencil copy sign-out graduation-cap chalkboard-teacher identification-card chat-text arrow-left bell caret-down calendar-dots list-checks magnifying-glass x book-open clipboard-text'.split(' ');
   const icon = name => `<i aria-hidden="true" class="nb-icon" style="--position:${100*icons.indexOf(name)/(icons.length-1)}%"></i>`;
@@ -117,16 +111,14 @@ window.MathsideNotebook = (() => {
     const upcoming=next?[next,...rest]:[];
     const soon=upcoming.filter(a=>a.due_at).slice(0,2);
     const focus=next?`<div class="nb-kicker">${sticker(next)} Next task <span>${status(next)}</span></div>
-      <h1 title="${esc(next.title)}">${esc(next.title)}</h1>
+      <h2 title="${esc(next.title)}">${esc(next.title)}</h2>
       <div class="nb-meta">${workTypeLabel(next)}<span>·</span>${due(next)}</div>
       <button class="nb-primary" ${workAttr(next)}>${openLabel(next)}${isPerformanceTask(next)?'':' activity'}</button>`:
       `<div class="nb-kicker">${icon(missed.length?'calendar':'check-circle')} Task status</div>
-      <h1>${missed.length?'You have missed work':'You’re all caught up!'}</h1>
+      <h2>${missed.length?'You have missed work':'You’re all caught up!'}</h2>
       <p>${missed.length?'Check which deadlines have passed.':'No pending tasks right now.'}</p>
       <button class="nb-primary" data-nb-tab="${missed.length?'missed':records.length?'submitted':'ongoing'}">${missed.length?'Review missed tasks':records.length?'View submissions':'View tasks'}</button>`;
-    return `<div class="nb-board"><header class="nb-focus">${focus}
-        <span class="nb-campus" aria-hidden="true"></span>
-      </header>
+    return `<div class="nb-board"><header class="nb-focus">${focus}</header>
       ${overviewStats(counts)}
       <div class="nb-stack nb-work">
       ${rest.length?`<section class="nb-up">${heading('Up next','ongoing')}<div>${rest.slice(0,3).map(nextCard).join('')}</div></section>`:''}
@@ -261,9 +253,9 @@ window.MathsideNotebook = (() => {
     const records=studentActivityProgress().filter(p=>p.submitted).sort((a,b)=>
       stamp(b.live?.submitted_at||b.history?.submitted_at||b.when)-stamp(a.live?.submitted_at||a.history?.submitted_at||a.when));
     const title=pages[page][0];
-    const header=page==='overview'?'':`<header class="nb-banner ${page}">
-      <h1>${page==='activities'?'My tasks':title}</h1><p>${descriptions[page]}</p></header>`;
-    if(page==='overview')view.innerHTML=home(assignments,records);
+    const header=`<h1 class="nb-banner"><img src="assets/portal/exi-${title.toLowerCase()}.webp"
+      alt="${title}" width="1308" height="218" fetchpriority="high"></h1>`;
+    if(page==='overview')view.innerHTML=header+home(assignments,records);
     if(page==='activities')view.innerHTML=header+tasks(assignments,records);
     if(page==='calendar')view.innerHTML=header+calendar(assignments,records);
     if(page==='account'){view.innerHTML=header;renderStudentAccount();}
