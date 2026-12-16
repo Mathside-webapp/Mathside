@@ -53,6 +53,15 @@
 <link rel="stylesheet" href="css/network-button-states.css?v=1.0"/>
 <link rel="stylesheet" href="css/mathside-push.css?v=1.0">
 <link rel="stylesheet" href="css/student-notebook.css?v=56-fredoka">
+<style id="mathside-toolbox-entry-style">
+#studentApp .ms-tool-dashboard{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0 18px;padding:14px 16px;background:#fff0df;border:1px solid #f3cfa9;border-radius:14px;box-shadow:0 4px 12px #8f481411;color:#783e16}
+#studentApp .ms-tool-dashboard strong{display:block;font-weight:750;font-size:15px;color:#7d3b12}
+#studentApp .ms-tool-dashboard small{display:block;font-size:12px;margin-top:3px;color:#825d42}
+#studentApp a.ms-tool-main-link{display:inline-flex;flex-shrink:0;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 16px;border-radius:10px;background:#bd5518;color:#fff;text-decoration:none;font:700 13px system-ui;box-shadow:0 3px 8px #aa571b26}
+#studentApp a.ms-tool-main-link:focus-visible{outline:3px solid #87431b;outline-offset:3px}
+#studentApp a.ms-tool-main-link svg{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8}
+@media(max-width:600px){#studentApp .ms-tool-dashboard{padding:10px;gap:8px;margin:10px 0 14px}#studentApp a.ms-tool-main-link{padding:9px 11px}#studentApp .ms-tool-dashboard small{font-size:11px}}
+</style>
 </head>
 <body>
 <dialog class="app-loading" hidden="" id="appLoading" aria-labelledby="loadingTitle" aria-describedby="loadingMessage">
@@ -414,6 +423,7 @@
     </div>
   </header>
   <main id="studentMain" tabindex="-1">
+    <section class="ms-tool-dashboard" aria-label="Math Toolbox"><div><strong>Math Toolbox</strong><small>Scientific calculator · Graphing · Unit converter</small></div><a class="ms-tool-main-link" href="math-toolbox-demo.html" data-ms-practice aria-label="Open Math Toolbox"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8M8 11h2m4 0h2m-8 4h2m4 0h2m-8 4h2m4 0h2"/></svg> Open tools</a></section>
     <div id="nbView"></div>
     <section id="nbAccount" hidden>
       <div class="nb-cols nb-profile">
@@ -1036,6 +1046,6 @@
 <script src="js/v15-performance-tasks.js?v=27-toolbox-db"></script>
 <script src="js/friendly-editors.js?v=1"></script>
 <script src="js/orange-exact-forms.js?v=3"></script>
-<script src="js/math-toolbox.js?v=2.0-db"></script>
+<script src="js/math-toolbox.js?v=2.1-visible"></script>
 </body>
 </html>
