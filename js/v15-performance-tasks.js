@@ -50,7 +50,8 @@
       collaboration: a.collaboration_mode || 'individual',
       groupingCreator: a.grouping_creator || 'teacher',
       groupCount: Number(a.group_count || 0),
-      type: 'performance_task'
+      type: 'performance_task',
+      ...window.MathsideToolbox?.copyFields(a)
     });
   }
 
@@ -754,7 +755,8 @@
       editingPerformanceTaskIds = (group.length ? group : [task]).map(item => item.id);
       const form = $('#performanceTaskForm');
       form.elements.title.value = task.title || '';
-      form.elements.instructions.value = task.instructions || '';
+      form.elements.instructions.value = window.MathsideToolbox?.cleanInstructions(task.instructions) ?? (task.instructions || '');
+      window.MathsideToolbox?.prepareEditor('performanceTaskForm', task);
       form.elements.max_points.value = String(Number(task.max_points || 100));
       const isScheduled = task.status === 'draft' && task.publish_at && new Date(task.publish_at).getTime() > Date.now();
       form.elements.publish_mode.value = isScheduled ? 'schedule' : 'now';
@@ -896,6 +898,7 @@
         || Number(task.group_count || 0) !== Number(nextGroupCount || 0);
       const update = await db.from('mathside_assignments').update({
         title: String(form.get('title') || '').trim(), instructions: String(form.get('instructions') || '').trim(),
+        ...window.MathsideToolbox?.fields(form),
         work_type:'performance_task', max_points:Number(form.get('max_points') || 100),
         due_at:schedule.dueAt, reminder_hours_before:schedule.dueAt ? schedule.reminderHours : 0,
         status:schedule.status, publish_at:schedule.publishAt, allow_resubmission:form.get('allow_resubmission') === 'on',
@@ -924,6 +927,7 @@
     const insert = await db.from('mathside_assignments').insert({
       section_id: sectionId, teacher_id: state.user.id,
       title: source.title, instructions: source.instructions,
+      ...window.MathsideToolbox?.copyFields(source),
       work_type: 'performance_task', max_points: source.max_points,
       due_at: source.due_at, reminder_hours_before: source.reminder_hours_before || 0,
       status: source.status, publish_at: source.publish_at,
@@ -1057,6 +1061,7 @@
         for (const sectionId of sectionIds) {
           const insert = await db.from('mathside_assignments').insert({
             section_id:sectionId, teacher_id:state.user.id, title, instructions, work_type:'performance_task', max_points:maxPoints,
+            ...window.MathsideToolbox?.fields(form),
             due_at:schedule.dueAt, reminder_hours_before:schedule.dueAt ? schedule.reminderHours : 0,
             status:'draft', publish_at:schedule.publishAt, allow_resubmission:form.get('allow_resubmission') === 'on', image_paths:[],
             collaboration_mode:mode, grouping_creator:groupingCreator, group_count:groupCount
@@ -1851,7 +1856,7 @@
     const a = assignmentById(id); if (!a || !isPerformanceTask(a)) return;
     activePerformanceTaskId = id;
     $('#performanceStudentTitle').textContent = a.title;
-    $('#performanceStudentInstructions').textContent = a.instructions || '';
+    $('#performanceStudentInstructions').textContent = window.MathsideToolbox?.cleanInstructions(a.instructions) ?? (a.instructions || '');
     $('#performanceStudentMeta').innerHTML = `<span class="meta-chip">${esc(sectionLabel(sectionById(a.section_id)))}</span><span class="meta-chip">${Number(a.max_points||0)} pts</span><span class="meta-chip">${esc(collaborationLabel(a))}</span>${a.due_at?`<span class="meta-chip">Due ${esc(formatDeadlineDate(a.due_at))}</span>`:''}`;
     const pictures = await signedLinks('mathside-assignment-images', assignmentTaskImages(a), 1800);
     $('#performanceStudentPictures').innerHTML = pictures.map((x,i)=>`<a href="${esc(x.url)}" target="_blank" rel="noopener"><img src="${esc(x.url)}" alt="Performance task picture ${i+1}"></a>`).join('');
@@ -1915,6 +1920,7 @@
       submitBtn.textContent = a.status === 'archived' ? 'Archived' : existing && !existing.resubmit_allowed ? 'Waiting for teacher approval' : 'Submit performance task';
     }
     $('#performanceOutputHint').textContent = a.status === 'archived' ? 'This performance task is archived. You can view it, but you cannot upload a new output.' : existing && !existing.resubmit_allowed ? `You already submitted ${oldPaths.length} picture${oldPaths.length===1?'':'s'}. Ask your teacher to allow another attempt.` : existing ? `You already submitted ${oldPaths.length} picture${oldPaths.length===1?'':'s'}. Upload a new set for your approved attempt.` : 'Upload one or more clear pictures of your output.';
+    window.MathsideToolbox?.setAssessment('performanceSubmitModal', a);
     openDialog('performanceSubmitModal');
   }
 
