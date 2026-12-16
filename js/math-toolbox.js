@@ -3,7 +3,30 @@
 "use strict";
 const types=[["scientific","Scientific Calculator"],["graph","Graphing Calculator"],["units","Unit Converter"]];
 const policyRE=/^Math Toolbox allowed:[ \t]*(.*)$/im;
-function permissions(s){const m=String(s||"").match(policyRE);return m?types.filter(([k,n])=>m[1].split(",").map(x=>x.trim().toLowerCase()).includes(n.toLowerCase())).map(([k])=>k):[]}
+const columns={scientific:"allow_scientific_calculator",graph:"allow_graphing_calculator",units:"allow_unit_converter"};
+function permissions(a){return types.filter(([k])=>a?.[columns[k]]===true).map(([k])=>k)}
+function fields(formData){return Object.fromEntries(types.map(([k])=>[columns[k],formData.get(columns[k])==="on"]))}
+function copyFields(a){return Object.fromEntries(types.map(([k])=>[columns[k],a?.[columns[k]]===true]))}
+function cleanInstructions(s){return String(s||"").replace(policyRE,"").trim()}
+function prepareEditor(id,a){const form=document.getElementById(id);if(!form)return;for(const [k] of types){const c=form.elements.namedItem(columns[k]);if(c)c.checked=a?.[columns[k]]===true}}
+const assessmentPermissions=new Map();
+function setAssessment(id,a){assessmentPermissions.set(id,permissions(a));document.getElementById(id)?.dispatchEvent(new Event("mathside-toolbox-permissions"))}
+function runChecks(){const results=[
+["Square roots",compile("sqrt(144)+sqrt(81)")()===21],
+["Fractions",Math.abs(compile("1/2+1/3")()-5/6)<1e-12],
+["Exponent precedence",compile("-2^2")()===-4],
+["Right-associative powers",compile("2^3^2")()===512],
+["Degree trig",Math.abs(compile("sin(30)")()-.5)<1e-12],
+["Radian trig",Math.abs(compile("sin(pi/2)",false)()-1)<1e-12],
+["Quadratic",graphFns("y=x^2-4")[0].f(3)===5],
+["Circle",graphFns("x^2+y^2=9")[0].f(3,0)===0],
+["Length",convert(1,"Length","m","cm")===100],
+["Temperature",convert(32,"Temperature","°F","°C")===0],
+["Area",convert(1,"Area","m²","cm²")===10000],
+["Default deny",permissions({}).length===0],
+["Individual permissions",permissions({allow_scientific_calculator:true,allow_unit_converter:true}).join()==="scientific,units"]];
+return results.map(([name,passed])=>({name,passed}))}
+if(typeof window!=="undefined")window.MathsideToolbox={fields,copyFields,cleanInstructions,prepareEditor,setAssessment,runChecks};
 function compile(raw,deg=true){
  const src=String(raw).trim().toLowerCase().replace(/π/g,"pi").replace(/×/g,"*").replace(/÷/g,"/").replace(/−/g,"-").replace(/√/g,"sqrt").replace(/²/g,"^2").replace(/³/g,"^3");
  if(!src||src.length>250)throw Error("Enter an expression (up to 250 characters).");
@@ -44,7 +67,7 @@ function init(){
  const tabs=q(".ms-tb-tabs");for(const [k,n] of types){const b=document.createElement("button");b.type="button";b.dataset.tool=k;b.textContent=n.replace(" Calculator","");b.onclick=()=>show(k);tabs.append(b)}
  function show(k){if(!allowed.includes(k))return;current=k;for(const b of tabs.children)b.setAttribute("aria-pressed",String(b.dataset.tool===k));for(const p of panel.querySelectorAll("[data-page]"))p.hidden=p.dataset.page!==k;if(k==="graph")plot()}
  const practice=document.createElement("dialog");practice.className="ms-tb-dialog";practice.setAttribute("aria-label","Math Toolbox practice");document.body.append(practice);
- function close(){panel.hidden=true;if(practice.open)practice.close();if(lastLaunch?.isConnected)lastLaunch.focus({preventScroll:true});owner=null}
+ function close(){panel.hidden=true;owner=null;if(practice.open)practice.close();if(lastLaunch?.isConnected)lastLaunch.focus({preventScroll:true})}
  q("[data-close-tool]").onclick=close;q("[data-min]").onclick=close;
  practice.addEventListener("close",()=>{if(owner===practice){panel.hidden=true;owner=null}});
  function open(host,keys,launch){if(!keys.length)return;if(owner!==host){panel.style.left="";panel.style.top="";panel.style.right="";panel.style.bottom="";host.append(panel)}owner=host;lastLaunch=launch;allowed=keys;for(const b of tabs.children)b.hidden=!keys.includes(b.dataset.tool);panel.hidden=false;show(keys.includes(current)?current:keys[0]);q("[data-close-tool]").focus({preventScroll:true})}
@@ -57,10 +80,10 @@ function init(){
  const head=q(".ms-tb-head");let move=null;head.addEventListener("pointerdown",e=>{if(e.target.closest("button")||innerWidth<=650)return;const r=panel.getBoundingClientRect();move={dx:e.clientX-r.left,dy:e.clientY-r.top};head.setPointerCapture(e.pointerId)});head.addEventListener("pointermove",e=>{if(!move)return;panel.style.left=Math.max(0,Math.min(innerWidth-panel.offsetWidth,e.clientX-move.dx))+"px";panel.style.top=Math.max(0,Math.min(innerHeight-panel.offsetHeight,e.clientY-move.dy))+"px";panel.style.right="auto";panel.style.bottom="auto"});for(const ev of ["pointerup","pointercancel","lostpointercapture"])head.addEventListener(ev,()=>move=null);
  panel.addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();close()}else if(e.key==="Enter"&&e.target.matches("input,select")){e.preventDefault();e.stopPropagation()}});
  // Mount inside each native assessment dialog so the tools remain in its top layer.
- for(const [id,instr] of [["answerModal","answerInstructions"],["performanceSubmitModal","performanceStudentInstructions"]]){const d=$(id),p=$(instr);if(!d||!p)continue;const row=document.createElement("div");row.className="ms-tool-entry";const b=document.createElement("button");b.type="button";b.className="ms-tool-launch";b.textContent="▦ Math Toolbox";const hint=document.createElement("small");row.append(b,hint);p.after(row);function sync(){const keys=permissions(p.textContent);b.disabled=!keys.length;hint.textContent=keys.length?"Teacher-approved tools available":"Tools not enabled for this assessment";if(!d.open&&owner===d)close();if(d.open&&owner===d&&!panel.hidden){if(!keys.length)close();else if(keys.join()!=allowed.join())open(d,keys,b)}}b.onclick=()=>open(d,permissions(p.textContent),b);new MutationObserver(sync).observe(d,{attributes:true,attributeFilter:["open"]});new MutationObserver(sync).observe(p,{childList:true,subtree:true,characterData:true});d.addEventListener("close",()=>{if(owner===d)close()});sync()}
- // Teacher setting is serialized into existing visible instructions, not a new database field.
- for(const [formId,dialogId] of [["assignmentForm","assignmentModal"],["performanceTaskForm","performanceTaskModal"]]){const form=$(formId),d=$(dialogId),input=form?.elements.instructions;if(!input||!d)continue;const f=document.createElement("fieldset");f.className="ms-tb-perms";f.innerHTML="<legend>Math Toolbox permissions</legend><p>Choose which built-in tools students can use while answering. The permission is saved as a visible line in the task instructions.</p>";const checks=types.map(([k,n])=>{const l=document.createElement("label"),c=document.createElement("input");c.type="checkbox";l.append(c,document.createTextNode(n));f.append(l);return c});const anchor=input.closest("label")||input;anchor.after(f);function read(){const k=permissions(input.value);checks.forEach((c,i)=>c.checked=k.includes(types[i][0]))}new MutationObserver(()=>{if(d.open)read()}).observe(d,{attributes:true,attributeFilter:["open"]});form.addEventListener("reset",()=>setTimeout(read,0));input.addEventListener("input",read);form.addEventListener("submit",()=>{const selected=types.filter((_,i)=>checks[i].checked).map(x=>x[1]);const base=input.value.replace(policyRE,"").trim();if(!base)return;input.value=base+(selected.length?"\n\nMath Toolbox allowed: "+selected.join(", "):"")},true)}
- const student=$("studentApp");if(student){const b=document.createElement("button");b.id="msPracticeToolbox";b.type="button";b.className="ms-tool-launch";b.textContent="▦ Math Toolbox";b.onclick=()=>{if(document.querySelector("dialog[open]"))return;practice.showModal();open(practice,types.map(x=>x[0]),b)};student.append(b);new MutationObserver(()=>{if(student.hidden&&owner===practice)close()}).observe(student,{attributes:true,attributeFilter:["hidden"]})}
+ for(const [id,instr] of [["answerModal","answerInstructions"],["performanceSubmitModal","performanceStudentInstructions"]]){const d=$(id),p=$(instr);if(!d||!p)continue;const row=document.createElement("div");row.className="ms-tool-entry";const b=document.createElement("button");b.type="button";b.className="ms-tool-launch";b.textContent="▦ Math Toolbox";const hint=document.createElement("small");row.append(b,hint);p.after(row);function sync(){const keys=assessmentPermissions.get(id)||[];b.disabled=!keys.length;hint.textContent=keys.length?"Teacher-approved tools available":"Tools not enabled for this assessment";if(!d.open&&owner===d)close();if(d.open&&owner===d&&!panel.hidden){if(!keys.length)close();else if(keys.join()!=allowed.join())open(d,keys,b)}}b.onclick=()=>open(d,assessmentPermissions.get(id)||[],b);d.addEventListener("mathside-toolbox-permissions",sync);new MutationObserver(sync).observe(d,{attributes:true,attributeFilter:["open"]});new MutationObserver(sync).observe(p,{childList:true,subtree:true,characterData:true});d.addEventListener("close",()=>{if(owner===d)close();assessmentPermissions.delete(id);sync()});sync()}
+ // Teacher settings are ordinary form fields persisted on mathside_assignments.
+ for(const [formId,dialogId] of [["assignmentForm","assignmentModal"],["performanceTaskForm","performanceTaskModal"]]){const form=$(formId),d=$(dialogId),input=form?.elements.instructions;if(!input||!d)continue;const f=document.createElement("fieldset");f.className="ms-tb-perms";f.innerHTML="<legend>Math Toolbox permissions</legend><p>Choose which built-in tools students may use for this assessment. Unchecked tools are disabled.</p>";types.forEach(([k,n])=>{const l=document.createElement("label"),c=document.createElement("input");c.type="checkbox";c.name=columns[k];l.append(c,document.createTextNode(n));f.append(l)});const anchor=input.closest("label")||input;anchor.after(f)}
+ const student=$("studentApp");if(student){const b=document.createElement("button");b.id="msPracticeToolbox";b.type="button";b.className="ms-tool-launch";b.textContent="▦ Math Toolbox";b.onclick=()=>{if(document.querySelector("dialog[open]"))return;practice.showModal();open(practice,types.map(x=>x[0]),b)};student.append(b);new MutationObserver(()=>{if(student.hidden){if(owner===practice)close();exp.value="";result.textContent="0";history=[];q("[data-history]").textContent="";q("[data-equations]").value="y=x^2-4";view={x:0,y:0,r:10};cat.value="Length";val.value="1";resetUnits()}}).observe(student,{attributes:true,attributeFilter:["hidden"]})}
 }
 if(typeof document!=="undefined"){if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init()}
 return {compile,convert,permissions,graphFns};
