@@ -1080,20 +1080,23 @@
 <script src="js/friendly-editors.js?v=1"></script>
 <script src="js/orange-exact-forms.js?v=3"></script>
 
-<!-- Exi support launcher: reuses the original student banner artwork. -->
+<!-- Mathside Help: chat and wrench support launcher. -->
 <style id="msExiStyles">
-#msExiLauncher{position:fixed!important;left:max(14px,env(safe-area-inset-left))!important;bottom:calc(16px + env(safe-area-inset-bottom))!important;z-index:1500!important;width:58px!important;height:58px!important;min-width:58px;min-height:58px;margin:0!important;padding:0!important;border:3px solid #fff!important;border-radius:50%!important;background:#ff8c27 url('assets/portal/exi-home.webp') 86% center / auto 100% no-repeat!important;box-shadow:0 5px 17px #8c400b59!important;cursor:pointer;animation:msExiFloat 4s ease-in-out infinite;transition:scale .2s;display:block}
+#msExiLauncher{position:fixed!important;left:auto!important;right:max(18px,env(safe-area-inset-right))!important;bottom:calc(16px + env(safe-area-inset-bottom))!important;z-index:1500!important;width:58px!important;height:58px!important;min-width:58px;min-height:58px;margin:0!important;padding:0!important;border:1px solid #f0d4b4!important;border-radius:50%!important;background:#fff6e7!important;box-shadow:0 4px 12px #51351d26!important;cursor:pointer;animation:none!important;transition:transform .18s ease,box-shadow .18s ease;display:grid;place-items:center}
+#msExiLauncher .ms-support-mark{display:block;width:36px;height:36px;pointer-events:none}
+#msExiLauncher.ms-exi-student{left:max(14px,env(safe-area-inset-left))!important;right:auto!important}
+#msExiLauncher::before,#msExiLauncher::after{content:none!important}
 #msExiLauncher[hidden]{display:none!important}
 #msExiLauncher.ms-exi-student{bottom:calc(20px + env(safe-area-inset-bottom))!important}
-#msExiLauncher:hover{scale:1.06}#msExiLauncher:active{scale:.94}
+#msExiLauncher:hover{transform:translateY(-2px);box-shadow:0 6px 16px #51351d30!important}#msExiLauncher:active{transform:scale(.95)}
 #msExiLauncher:focus-visible,#msExiChat button:focus-visible{outline:3px solid #175c76;outline-offset:3px}
-@keyframes msExiFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
-#msExiChat{position:fixed!important;inset:auto auto max(18px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))!important;margin:0!important;padding:0!important;width:min(380px,calc(100vw - 28px))!important;max-width:calc(100vw - 28px)!important;max-height:min(660px,calc(100dvh - 32px))!important;border:1px solid #ffd4b4!important;border-radius:22px!important;background:#fffaf5!important;color:#38251b!important;box-shadow:0 14px 50px #4e260b55!important;overflow:hidden!important;box-sizing:border-box;font:14px/1.45 system-ui,sans-serif}
+
+#msExiChat{position:fixed!important;inset:auto max(18px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) auto!important;margin:0!important;padding:0!important;width:min(380px,calc(100vw - 28px))!important;max-width:calc(100vw - 28px)!important;max-height:min(660px,calc(100dvh - 32px))!important;border:1px solid #ffd4b4!important;border-radius:22px!important;background:#fffaf5!important;color:#38251b!important;box-shadow:0 14px 50px #4e260b55!important;overflow:hidden!important;box-sizing:border-box;font:14px/1.45 system-ui,sans-serif}
 #msExiChat:not([open]){display:none!important}
 #msExiChat[open]{display:flex!important;flex-direction:column}
 #msExiChat::backdrop{background:#24140755}
 #msExiChat .ms-exi-head{display:flex;align-items:center;gap:10px;padding:13px;background:linear-gradient(130deg,#f88b29,#c94f09);color:#fff;flex:none}
-#msExiChat .ms-exi-avatar{width:42px;height:42px;border-radius:50%;border:2px solid white;background:#ff8c27 url('assets/portal/exi-home.webp') 86% center / auto 100% no-repeat;flex:none}
+#msExiChat .ms-exi-avatar{width:42px;height:42px;border-radius:50%;border:1px solid #f0d4b4;background:#fff6e7;flex:none;display:grid;place-items:center}#msExiChat .ms-exi-avatar .ms-support-mark{width:28px;height:28px;display:block}#msExiChat.ms-exi-student{left:max(14px,env(safe-area-inset-left))!important;right:auto!important}
 #msExiChat .ms-exi-title{flex:1;min-width:0}
 #msExiChat .ms-exi-title strong{display:block;font-size:17px}
 #msExiChat .ms-exi-title small{font-size:12px}
@@ -1109,9 +1112,9 @@
 @media(max-width:760px){#msExiLauncher.ms-exi-student{bottom:calc(92px + env(safe-area-inset-bottom))!important}#msExiLauncher{width:54px!important;height:54px!important;min-width:54px;min-height:54px}#msExiChat{max-height:calc(100dvh - 32px - env(safe-area-inset-bottom))!important}}
 @media(prefers-reduced-motion:reduce){#msExiLauncher{animation:none;transition:none}}
 </style>
-<button id="msExiLauncher" type="button" aria-label="Ask Exi — Mathside help" aria-haspopup="dialog" aria-expanded="false" title="Ask Exi" hidden></button>
+<button id="msExiLauncher" type="button" aria-label="Open Mathside Help" aria-haspopup="dialog" aria-expanded="false" title="Mathside Help" hidden><svg class="ms-support-mark" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M33.5 24.5c1.3-2 2-4.3 2-6.7C35.5 10.7 28.8 5 20.5 5S5.5 10.7 5.5 17.8c0 3 1.2 5.8 3.4 8L6.5 33l8-3.2c2 .7 3.9 1 6 1 1.7 0 3.3-.2 4.8-.7" stroke="#39271b" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="13.5" cy="18" r="2.1" fill="#e9680b"/><circle cx="20.5" cy="18" r="2.1" fill="#e9680b"/><circle cx="27.5" cy="18" r="2.1" fill="#e9680b"/><path d="M42.8 24.1a8.1 8.1 0 0 1-10.2 10.3L22 45a3.4 3.4 0 0 1-4.8-4.8l10.6-10.6a8.1 8.1 0 0 1 10.3-10.2l-5.2 5.2 1.1 4 4 1.1z" fill="#f47716" stroke="#fff7e9" stroke-width="1.7" stroke-linejoin="round"/></svg></button>
 <dialog id="msExiChat" aria-labelledby="msExiHeading">
-  <div class="ms-exi-head"><div class="ms-exi-avatar" aria-hidden="true"></div><div class="ms-exi-title"><strong id="msExiHeading">Exi AI</strong><small>Your Mathside assistant</small></div><button class="ms-exi-icon" id="msExiReset" type="button" aria-label="Restart help" title="Restart">↻</button><button class="ms-exi-icon" id="msExiClose" type="button" aria-label="Close Exi" title="Close">×</button></div>
+  <div class="ms-exi-head"><div class="ms-exi-avatar" aria-hidden="true"><svg class="ms-support-mark" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M33.5 24.5c1.3-2 2-4.3 2-6.7C35.5 10.7 28.8 5 20.5 5S5.5 10.7 5.5 17.8c0 3 1.2 5.8 3.4 8L6.5 33l8-3.2c2 .7 3.9 1 6 1 1.7 0 3.3-.2 4.8-.7" stroke="#39271b" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="13.5" cy="18" r="2.1" fill="#e9680b"/><circle cx="20.5" cy="18" r="2.1" fill="#e9680b"/><circle cx="27.5" cy="18" r="2.1" fill="#e9680b"/><path d="M42.8 24.1a8.1 8.1 0 0 1-10.2 10.3L22 45a3.4 3.4 0 0 1-4.8-4.8l10.6-10.6a8.1 8.1 0 0 1 10.3-10.2l-5.2 5.2 1.1 4 4 1.1z" fill="#f47716" stroke="#fff7e9" stroke-width="1.7" stroke-linejoin="round"/></svg></div><div class="ms-exi-title"><strong id="msExiHeading">Mathside Help</strong><small>Quick support</small></div><button class="ms-exi-icon" id="msExiReset" type="button" aria-label="Restart help" title="Restart">↻</button><button class="ms-exi-icon" id="msExiClose" type="button" aria-label="Close Mathside Help" title="Close">×</button></div>
   <div class="ms-exi-scroll" id="msExiScroll"><div id="msExiMessages" role="log" aria-live="polite"></div><div class="ms-exi-options" id="msExiOptions"></div></div>
   <div class="ms-exi-foot">Quick help · Account recovery and live AI are not yet available.</div>
 </dialog>
@@ -1127,7 +1130,7 @@
     ['I need assistance','If Mathside is not loading, check your connection and try again. For account or submission issues, contact your teacher.']
   ];
   function add(text,user=false){const b=document.createElement('div');b.className='ms-exi-bubble'+(user?' ms-exi-user':'');b.textContent=text;messages.append(b);requestAnimationFrame(()=>{scroll.scrollTop=scroll.scrollHeight})}
-  function reset(){messages.replaceChildren();add('Hello! I’m Exi. I can help you use Mathside. What do you need help with?');scroll.scrollTop=0}
+  function reset(){messages.replaceChildren();add('Welcome to Mathside Help! What do you need help with?');scroll.scrollTop=0}
   for(const [label,answer] of help){const b=document.createElement('button');b.type='button';b.textContent=label;b.addEventListener('click',()=>{add(label,true);add(answer)});options.append(b)}
   reset();
   const visible=e=>!!e&&!e.hidden&&getComputedStyle(e).display!=='none';
@@ -1138,6 +1141,7 @@
     const blocking=[...document.querySelectorAll('dialog[open]')].some(d=>d!==auth&&d!==chat);
     const allowed=!isTeacher&&(isStudent||visible(publicSite)||isAuth)&&!blocking;
     launcher.classList.toggle('ms-exi-student',isStudent&&!isAuth);
+    chat.classList.toggle('ms-exi-student',isStudent&&!isAuth);
     const parent=isAuth?auth:document.body;
     if(launcher.parentNode!==parent)parent.append(launcher);
     if(launcher.hidden===allowed)launcher.hidden=!allowed;
